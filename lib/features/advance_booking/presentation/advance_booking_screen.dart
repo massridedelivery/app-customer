@@ -1,3 +1,4 @@
+import 'package:customer_app/features/pickup_point/pickup_point_flow.dart';
 import 'package:customer_app/core/constants/app_assets.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_icons.dart';
@@ -67,9 +68,40 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
 
   /// On to the confirm screen; back with [advanceRetimeResult] when the time
   /// no longer fits, so ask for another.
-  Future<void> _next(AdvanceConfig config) async {
+  Future<void> _next(AdvanceConfig config, {String? notice}) async {
+    // Inside an airport or mall: confirm the pickup point first (P5).
+    final step = await ensurePickupPoint(
+      context,
+      ref,
+      force: notice != null,
+      notice: notice,
+    );
+    if (!mounted || step == PickupPointStep.cancelled) return;
+    if (step == PickupPointStep.moved) {
+      // Priced again for the point; the customer looks before going on.
+      await ref.read(advanceBookingControllerProvider.notifier).loadOptions();
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.pickupPointRepriced),
+            ),
+          );
+      }
+      return;
+    }
+    if (!mounted) return;
     final result = await context.push<Object?>('/advance-booking/confirm');
-    if (!mounted || result != advanceRetimeResult) return;
+    if (!mounted) return;
+    if (result == advancePickupPointResult) {
+      await _next(
+        config,
+        notice: AppLocalizations.of(context)!.pickupPointRequiredNotice,
+      );
+      return;
+    }
+    if (result != advanceRetimeResult) return;
     final fresh = await ref.read(advanceConfigProvider.future);
     if (mounted) await _pickTime(fresh);
   }

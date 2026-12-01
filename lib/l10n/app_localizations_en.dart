@@ -4603,4 +4603,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverNoteOptional => 'Note to the driver (optional)';
+
+  @override
+  String pickupPointSnapped(String venue) {
+    return 'The pin moved to the nearest pickup point at $venue';
+  }
+
+  @override
+  String get pickupPointChosen => 'Your pickup point: the driver comes here';
+
+  @override
+  String get pickupPointChange => 'Change';
+
+  @override
+  String get pickupPointConfirm => 'Confirm pickup point';
+
+  @override
+  String get pickupPointListTitle => 'Choose a pickup point';
+
+  @override
+  String pickupPointListHelp(String venue) {
+    return 'This pickup is inside $venue. Choose where the driver picks you up.';
+  }
+
+  @override
+  String get pickupPointRepriced =>
+      'Pickup moved: check the price again before you book';
+
+  @override
+  String get pickupPointRequiredNotice =>
+      'This pickup needs a pickup point: choose where the driver picks you up.';
 }

@@ -165,6 +165,7 @@ class RideBookingRepositoryImpl implements RideBookingRepository {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   }) async {
     try {
       final response = await _dataSource.createJob(
@@ -180,6 +181,7 @@ class RideBookingRepositoryImpl implements RideBookingRepository {
         usePoints: usePoints,
         pointsToUse: pointsToUse,
         note: note,
+        pickupPointId: pickupPointId,
       );
       return RideBooking.fromJson(response);
     } on DioException catch (e) {

@@ -35,6 +35,7 @@ abstract class RideBookingRemoteDataSource {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   });
 }
 
@@ -116,6 +117,7 @@ class RideBookingRemoteDataSourceImpl implements RideBookingRemoteDataSource {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   }) async {
     final response = await _apiService.dio.post(
       '/api/customer/jobs',
@@ -134,6 +136,8 @@ class RideBookingRemoteDataSourceImpl implements RideBookingRemoteDataSource {
         'points_to_use': ?pointsToUse,
         // To the driver (backend v1.6.26; an older one ignores it).
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        // Inside a venue (airport, mall): the point the customer confirmed.
+        'pickup_point_id': ?pickupPointId,
       },
       // Retry-safe create (SCRUM-50): a replay after a 503/timeout returns the
       // original job instead of double-booking.

@@ -1,3 +1,4 @@
+import 'package:customer_app/features/pickup_point/pickup_point_flow.dart';
 import 'package:customer_app/core/widgets/driver_note_sheet.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
@@ -18,6 +19,10 @@ import 'package:go_router/go_router.dart';
 /// What the confirm screen hands back to the vehicle list when the time no
 /// longer fits (TOO_SOON / TOO_FAR): pick another.
 const advanceRetimeResult = 'retime';
+
+/// What the confirm screen hands back when the backend refused the pickup
+/// point (422 PICKUP_POINT_REQUIRED / _INVALID): choose it again.
+const advancePickupPointResult = 'pickup_point';
 
 /// `/advance-booking/confirm` (Confirm variant A): the time, route, price,
 /// one policy line, payment, promo code and — at an airport — the flight.
@@ -75,6 +80,11 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
   Future<void> _handleRefusal(AdvanceRefusal r, AdvanceConfig config) async {
     final l10n = AppLocalizations.of(context)!;
     final ctrl = ref.read(advanceBookingControllerProvider.notifier);
+    if (isPickupPointRefusal(r.code)) {
+      ref.read(chosenPickupPointProvider.notifier).clear();
+      context.pop(advancePickupPointResult);
+      return;
+    }
     switch (r.kind) {
       case AdvanceRefusalKind.disabled:
         ref.invalidate(advanceConfigProvider);

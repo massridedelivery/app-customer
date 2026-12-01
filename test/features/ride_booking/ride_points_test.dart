@@ -9,6 +9,8 @@ import 'package:customer_app/features/ride_booking/domain/models/ride_quote.dart
 import 'package:customer_app/features/ride_booking/domain/models/vehicle_estimation.dart';
 import 'package:customer_app/features/ride_booking/domain/repositories/ride_booking_repository.dart';
 import 'package:customer_app/features/ride_booking/presentation/controllers/booking_controller.dart';
+import 'package:customer_app/features/pickup_point/pickup_point_flow.dart';
+import 'package:customer_app/features/pickup_point/venue_pickup.dart';
 import 'package:customer_app/features/ride_booking/presentation/controllers/ride_note_provider.dart';
 import 'package:customer_app/features/ride_booking/presentation/states/booking_state.dart';
 import 'package:customer_app/features/ride_booking/presentation/widgets/ride_confirm_view.dart';
@@ -63,6 +65,7 @@ class _FakeRepo implements RideBookingRepository {
   final estimates = <({String? promo, bool? use, int? amount})>[];
   final bookings = <({String payment, String? promo, bool? use, int? amount})>[];
   final notes = <String?>[];
+  final pickupPoints = <String?>[];
 
   /// Next estimate answers: an estimation map or an ApiError to throw.
   final estimateScript = <Object>[];
@@ -105,8 +108,10 @@ class _FakeRepo implements RideBookingRepository {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   }) async {
     notes.add(note);
+    pickupPoints.add(pickupPointId);
     bookings.add((
       payment: paymentMethod,
       promo: promoCode,
@@ -237,6 +242,32 @@ void main() {
         use: true,
         amount: null,
       ));
+    });
+
+    test('a pickup point confirmed for this pickup goes with the booking', () async {
+      final repo = _FakeRepo();
+      final c = _container(repo);
+      final n = c.read(bookingControllerProvider.notifier);
+      repo.estimateScript.addAll([_estimation(), _estimation()]);
+      await n.estimateFare(_a, _b);
+      n.setVehicleType('car');
+      c.read(chosenPickupPointProvider.notifier).set(
+        const ChosenPickupPoint(pointId: 'pp-4', at: _a, label: 'ประตู 4'),
+      );
+      await n.dispatchRide(
+        pickup: _a,
+        dropoff: _b,
+        pickupAddress: 'A',
+        dropoffAddress: 'B',
+      );
+      // Confirmed for another pickup: not sent.
+      await n.dispatchRide(
+        pickup: _b,
+        dropoff: _a,
+        pickupAddress: 'B',
+        dropoffAddress: 'A',
+      );
+      expect(repo.pickupPoints, ['pp-4', null]);
     });
 
     test('the note to the driver goes with the booking, then clears', () async {

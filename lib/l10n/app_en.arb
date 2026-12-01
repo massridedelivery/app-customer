@@ -1582,5 +1582,15 @@
   "driverNoteHint": "Directions, e.g. gate 4, floor 1, by the coffee shop",
   "driverNoteSave": "Save",
   "driverNoteRemove": "Remove note",
-  "driverNoteOptional": "Note to the driver (optional)"
+  "driverNoteOptional": "Note to the driver (optional)",
+  "pickupPointSnapped": "The pin moved to the nearest pickup point at {venue}",
+  "@pickupPointSnapped": {"placeholders": {"venue": {"type": "String"}}},
+  "pickupPointChosen": "Your pickup point: the driver comes here",
+  "pickupPointChange": "Change",
+  "pickupPointConfirm": "Confirm pickup point",
+  "pickupPointListTitle": "Choose a pickup point",
+  "pickupPointListHelp": "This pickup is inside {venue}. Choose where the driver picks you up.",
+  "@pickupPointListHelp": {"placeholders": {"venue": {"type": "String"}}},
+  "pickupPointRepriced": "Pickup moved: check the price again before you book",
+  "pickupPointRequiredNotice": "This pickup needs a pickup point: choose where the driver picks you up."
 }

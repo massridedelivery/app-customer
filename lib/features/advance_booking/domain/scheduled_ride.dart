@@ -19,6 +19,7 @@ class ScheduledRide {
     this.lateCancelFee = 0,
     this.waitMinutes,
     this.flightNumber,
+    this.note,
     this.freeCancelUntilFromApi,
     this.reschedulesLeft,
     this.minLeadMinutes,
@@ -50,6 +51,9 @@ class ScheduledRide {
   final double lateCancelFee;
   final int? waitMinutes;
   final String? flightNumber;
+
+  /// The note to the driver (backend v1.6.26), null when none.
+  final String? note;
 
   /// free_cancel_until, once the backend sends it.
   final DateTime? freeCancelUntilFromApi;
@@ -146,6 +150,7 @@ class ScheduledRide {
       lateCancelFee: num0(policy['late_cancel_fee']),
       waitMinutes: intOrNull(policy['wait_minutes']),
       flightNumber: str(policy['flight_number']),
+      note: str(json['note']),
       freeCancelUntilFromApi: time(json['free_cancel_until']),
       reschedulesLeft: json['reschedules_left'] == null
           ? null

@@ -4510,4 +4510,32 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get advanceRideFareOnly => 'ค่าโดยสาร';
+
+  @override
+  String get driverNoteTitle => 'โน้ตถึงคนขับ';
+
+  @override
+  String get driverNoteSubtitle => 'บอกทาง เช่น ประตู ชั้น ที่รอ';
+
+  @override
+  String get driverNoteAdd => 'เพิ่ม';
+
+  @override
+  String get driverNoteEdit => 'แก้ไข';
+
+  @override
+  String get driverNoteHelp =>
+      'คนขับทุกคนที่ได้รับงานจะเห็น ใช้บอกทาง ไม่ต้องใส่เบอร์โทร';
+
+  @override
+  String get driverNoteHint => 'บอกทาง เช่น ประตู 4 ชั้น 1 รอหน้าร้านกาแฟ';
+
+  @override
+  String get driverNoteSave => 'บันทึก';
+
+  @override
+  String get driverNoteRemove => 'ลบโน้ต';
+
+  @override
+  String get driverNoteOptional => 'โน้ตถึงคนขับ (ไม่บังคับ)';
 }

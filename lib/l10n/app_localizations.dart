@@ -8226,6 +8226,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fare'**
   String get advanceRideFareOnly;
+
+  /// No description provided for @driverNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the driver'**
+  String get driverNoteTitle;
+
+  /// No description provided for @driverNoteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions, e.g. gate, floor, where you wait'**
+  String get driverNoteSubtitle;
+
+  /// No description provided for @driverNoteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get driverNoteAdd;
+
+  /// No description provided for @driverNoteEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get driverNoteEdit;
+
+  /// No description provided for @driverNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every driver offered the ride sees it. For directions, not a phone number.'**
+  String get driverNoteHelp;
+
+  /// No description provided for @driverNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions, e.g. gate 4, floor 1, by the coffee shop'**
+  String get driverNoteHint;
+
+  /// No description provided for @driverNoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get driverNoteSave;
+
+  /// No description provided for @driverNoteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove note'**
+  String get driverNoteRemove;
+
+  /// No description provided for @driverNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the driver (optional)'**
+  String get driverNoteOptional;
 }
 
 class _AppLocalizationsDelegate

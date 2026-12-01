@@ -32,5 +32,6 @@ abstract class RideBookingRepository {
     String? promoCode,
     bool? usePoints,
     int? pointsToUse,
+    String? note,
   });
 }

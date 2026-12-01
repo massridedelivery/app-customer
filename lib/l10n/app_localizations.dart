@@ -8047,6 +8047,12 @@ abstract class AppLocalizations {
   /// **'Driver on the way'**
   String get advanceStatusLive;
 
+  /// No description provided for @advanceLiveBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver has set off and is on the way to you'**
+  String get advanceLiveBanner;
+
   /// No description provided for @advanceListEmpty.
   ///
   /// In en, this message translates to:

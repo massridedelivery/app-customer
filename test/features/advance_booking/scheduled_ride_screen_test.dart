@@ -214,6 +214,7 @@ void main() {
       const ScheduledRideScreen(jobId: 'j1'),
       jobs: [_job(driverId: 'd1', phase: 'RESERVED')],
     );
+    expect(find.byKey(const Key('scheduledRideLiveBanner')), findsNothing);
     expect(find.text('สมชาย'), findsOneWidget);
     expect(find.text('Toyota Altis สีขาว · กข 1234'), findsOneWidget);
     expect(find.text('มีคนขับแล้ว'), findsOneWidget);
@@ -237,6 +238,8 @@ void main() {
         {..._job(driverId: 'd1', phase: 'LIVE'), 'status': 'ACCEPTED'},
       ],
     );
+    expect(find.byKey(const Key('scheduledRideLiveBanner')), findsOneWidget);
+    expect(find.text('คนขับออกเดินทางแล้ว กำลังไปรับคุณ'), findsOneWidget);
     expect(find.byKey(const Key('scheduledRideTrack')), findsOneWidget);
     expect(find.text('ติดตามคนขับของคุณ'), findsOneWidget);
     expect(find.text('คนขับกำลังมารับ'), findsWidgets);

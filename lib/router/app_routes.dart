@@ -407,11 +407,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/select-pickup',
-        builder: (context, state) => const PickupSelectionScreen(),
+        builder: (context, state) => PickupSelectionScreen(
+          advance: state.uri.queryParameters['advance'] == '1',
+        ),
       ),
       GoRoute(
         path: '/select-dropoff',
-        builder: (context, state) => const DropoffSelectionScreen(),
+        builder: (context, state) => DropoffSelectionScreen(
+          advance: state.uri.queryParameters['advance'] == '1',
+        ),
       ),
       GoRoute(
         path: '/food-place-search',

@@ -29,8 +29,8 @@ class PlaceSearchScreen extends ConsumerStatefulWidget {
   final bool focusPickup;
 
   /// Opened from the advance booking screen: once the route is complete, go
-  /// back there instead of on to /booking. Picking on the map (which carries
-  /// on to /booking) is not offered then.
+  /// back there instead of on to /booking — after a search result or a pin
+  /// picked on the map alike.
   final bool advance;
 
   @override
@@ -129,6 +129,31 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen>
     ref.read(placeSearchControllerProvider.notifier).search(query);
   }
 
+  /// Picks [dropoff] (else the pickup) on the map. From the advance booking
+  /// the map comes back here, and the route carries on as after a search.
+  Future<void> _pickOnMap({required bool dropoff}) async {
+    ref
+        .read(homeControllerProvider.notifier)
+        .startSelection(
+          mode: dropoff ? RideSelectionMode.dropoff : RideSelectionMode.pickup,
+        );
+    final path = dropoff ? '/select-dropoff' : '/select-pickup';
+    if (!widget.advance) {
+      context.push(path);
+      return;
+    }
+    final picked = await context.push<bool>('$path?advance=1');
+    if (picked != true || !mounted) return;
+    final s = ref.read(homeControllerProvider);
+    if (s.pickupLocation != null && s.dropoffLocation != null) {
+      context.pop();
+    } else if (s.pickupLocation == null) {
+      _pickupFocusNode.requestFocus();
+    } else {
+      _dropoffFocusNode.requestFocus();
+    }
+  }
+
   void _onSelectPlace(LatLng location, String name) {
     final mode = ref.read(homeControllerProvider).selectionMode;
     if (mode == RideSelectionMode.pickup) {
@@ -217,7 +242,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen>
               tabController: _tabController,
               onSelectPlace: _onSelectPlace,
             ),
-            if (!widget.advance) _buildBottomAction(l10n),
+            _buildBottomAction(l10n),
           ],
         ),
       ),
@@ -346,20 +371,10 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen>
               );
             },
           ),
-          if (!widget.advance) const SizedBox(width: 8),
-          if (!widget.advance)
+          const SizedBox(width: 8),
           InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: () {
-              ref
-                  .read(homeControllerProvider.notifier)
-                  .startSelection(
-                    mode: isDropoff
-                        ? RideSelectionMode.dropoff
-                        : RideSelectionMode.pickup,
-                  );
-              context.push(isDropoff ? '/select-dropoff' : '/select-pickup');
-            },
+            onTap: () => _pickOnMap(dropoff: isDropoff),
             child: const Padding(
               padding: EdgeInsets.all(4),
               child: Icon(
@@ -414,12 +429,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen>
         ),
       ),
       child: InkWell(
-        onTap: () {
-          ref
-              .read(homeControllerProvider.notifier)
-              .startSelection(mode: RideSelectionMode.dropoff);
-          context.push('/select-dropoff');
-        },
+        onTap: () => _pickOnMap(dropoff: true),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

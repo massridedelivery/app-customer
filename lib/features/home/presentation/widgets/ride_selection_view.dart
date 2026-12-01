@@ -9,7 +9,15 @@ import 'package:go_router/go_router.dart';
 
 class RideSelectionView extends ConsumerWidget {
   final bool isFromAddAddress;
-  const RideSelectionView({super.key, this.isFromAddAddress = false});
+
+  /// Opened from the advance booking's place search: confirming goes back
+  /// there (with `true`) instead of on to /booking.
+  final bool advance;
+  const RideSelectionView({
+    super.key,
+    this.isFromAddAddress = false,
+    this.advance = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -178,6 +186,10 @@ class RideSelectionView extends ConsumerWidget {
                               // Refused (nothing settled) — stay put rather
                               // than navigate on with a half-written selection.
                               if (!notifier.confirmSelection()) return;
+                              if (advance) {
+                                context.pop(true);
+                                return;
+                              }
                               if (homeState.selectionMode ==
                                   RideSelectionMode.dropoff) {
                                 // No pickup yet (location off, nothing picked):

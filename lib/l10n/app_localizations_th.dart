@@ -4538,4 +4538,34 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get driverNoteOptional => 'โน้ตถึงคนขับ (ไม่บังคับ)';
+
+  @override
+  String pickupPointSnapped(String venue) {
+    return 'ย้ายหมุดไปจุดรับที่ใกล้ที่สุดใน$venueแล้ว';
+  }
+
+  @override
+  String get pickupPointChosen => 'จุดรับที่คุณเลือก คนขับจะไปรับตรงนี้';
+
+  @override
+  String get pickupPointChange => 'เปลี่ยนจุดรับ';
+
+  @override
+  String get pickupPointConfirm => 'ยืนยันจุดรับ';
+
+  @override
+  String get pickupPointListTitle => 'เลือกจุดรับ';
+
+  @override
+  String pickupPointListHelp(String venue) {
+    return 'จุดรับนี้อยู่ใน$venue เลือกจุดที่คนขับจะไปรับ';
+  }
+
+  @override
+  String get pickupPointRepriced =>
+      'ย้ายจุดรับแล้ว ตรวจราคาอีกครั้งก่อนเรียกรถ';
+
+  @override
+  String get pickupPointRequiredNotice =>
+      'จุดรับนี้อยู่ในพื้นที่ที่ต้องเลือกจุดรับ เลือกจุดที่คนขับจะไปรับอีกครั้ง';
 }

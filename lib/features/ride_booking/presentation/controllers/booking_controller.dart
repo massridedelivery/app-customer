@@ -7,6 +7,7 @@ import 'package:customer_app/features/ride_booking/domain/models/ride_quote.dart
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:customer_app/features/ride_booking/domain/models/vehicle_estimation.dart';
+import 'package:customer_app/features/pickup_point/pickup_point_flow.dart';
 import 'package:customer_app/features/ride_booking/presentation/controllers/ride_note_provider.dart';
 import 'package:customer_app/features/ride_booking/presentation/states/booking_state.dart';
 import 'package:customer_app/features/ride_booking/domain/usecases/estimate_fare_usecase_impl.dart';
@@ -305,6 +306,9 @@ class BookingController extends _$BookingController {
         promoCode: currentState.appliedPromoCode,
         usePoints: currentState.usePoints ? true : null,
         note: ref.read(rideDriverNoteProvider),
+        pickupPointId: ref
+            .read(chosenPickupPointProvider.notifier)
+            .idFor(pickup),
       );
       final code = currentState.appliedPromoCode;
       return currentState.copyWith(

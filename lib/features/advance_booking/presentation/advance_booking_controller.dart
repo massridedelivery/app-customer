@@ -1,3 +1,4 @@
+import 'package:customer_app/features/pickup_point/pickup_point_flow.dart';
 import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/core/services/idempotency.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_config.dart';
@@ -246,6 +247,10 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
       'scheduled_at': at.toUtc().toIso8601String(),
       if (flight.isNotEmpty) 'flight_number': flight,
       if (state.note.isNotEmpty) 'note': state.note,
+      // Inside a venue (airport, mall): the point the customer confirmed.
+      'pickup_point_id': ?ref
+          .read(chosenPickupPointProvider.notifier)
+          .idFor(pickup),
     };
   }
 

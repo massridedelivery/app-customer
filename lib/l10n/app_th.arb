@@ -1406,5 +1406,15 @@
   "driverNoteHint": "บอกทาง เช่น ประตู 4 ชั้น 1 รอหน้าร้านกาแฟ",
   "driverNoteSave": "บันทึก",
   "driverNoteRemove": "ลบโน้ต",
-  "driverNoteOptional": "โน้ตถึงคนขับ (ไม่บังคับ)"
+  "driverNoteOptional": "โน้ตถึงคนขับ (ไม่บังคับ)",
+  "pickupPointSnapped": "ย้ายหมุดไปจุดรับที่ใกล้ที่สุดใน{venue}แล้ว",
+  "@pickupPointSnapped": {"placeholders": {"venue": {"type": "String"}}},
+  "pickupPointChosen": "จุดรับที่คุณเลือก คนขับจะไปรับตรงนี้",
+  "pickupPointChange": "เปลี่ยนจุดรับ",
+  "pickupPointConfirm": "ยืนยันจุดรับ",
+  "pickupPointListTitle": "เลือกจุดรับ",
+  "pickupPointListHelp": "จุดรับนี้อยู่ใน{venue} เลือกจุดที่คนขับจะไปรับ",
+  "@pickupPointListHelp": {"placeholders": {"venue": {"type": "String"}}},
+  "pickupPointRepriced": "ย้ายจุดรับแล้ว ตรวจราคาอีกครั้งก่อนเรียกรถ",
+  "pickupPointRequiredNotice": "จุดรับนี้อยู่ในพื้นที่ที่ต้องเลือกจุดรับ เลือกจุดที่คนขับจะไปรับอีกครั้ง"
 }

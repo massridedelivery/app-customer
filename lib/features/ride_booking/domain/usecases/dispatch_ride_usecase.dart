@@ -13,5 +13,6 @@ abstract class DispatchRideUseCase {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   });
 }

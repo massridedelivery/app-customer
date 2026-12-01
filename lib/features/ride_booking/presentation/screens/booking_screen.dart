@@ -1,3 +1,4 @@
+import 'package:customer_app/features/pickup_point/pickup_point_flow.dart';
 import 'package:customer_app/features/ride_booking/presentation/widgets/ride_confirm_view.dart';
 import 'package:customer_app/features/profile/data/welcome_promo_store.dart';
 import 'package:customer_app/features/profile/presentation/controllers/loyalty_providers.dart';
@@ -58,6 +59,11 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   // Service-area check of the pickup (GET /api/service-area/check), keyed by
   // the pickup it was run for so a changed pickup is checked again.
   LatLng? _areaCheckedPickup;
+
+  // The venue check (pin-snap) of the pickup, run once per pickup: inside an
+  // airport or mall the customer confirms a pickup point first (design P5).
+  LatLng? _venueCheckedPickup;
+  bool _venueBusy = false;
   bool _pickupOutOfArea = false;
   static const _nearbyRefreshInterval = Duration(seconds: 30);
 
@@ -107,6 +113,51 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   /// Asks the backend whether [pickup] is inside an open zone, so an
   /// out-of-area pickup is flagged up front instead of failing at request
   /// time. Fails open (guest / network error → treated as available).
+  /// Inside a venue: the pickup-point step. Back true when booking may go
+  /// on with the pickup as it is; false when the customer backed out, or
+  /// the pickup moved to the point (the trip is priced again first).
+  Future<bool> _confirmPickupPoint({bool force = false, String? notice}) async {
+    if (_venueBusy) return false;
+    _venueBusy = true;
+    try {
+      final step = await ensurePickupPoint(
+        context,
+        ref,
+        force: force,
+        notice: notice,
+      );
+      if (!mounted) return false;
+      if (step == PickupPointStep.moved) {
+        final home = ref.read(homeControllerProvider);
+        final pickup = home.pickupLocation;
+        final dropoff = home.dropoffLocation;
+        _venueCheckedPickup = pickup;
+        if (pickup != null && dropoff != null) {
+          await ref
+              .read(bookingControllerProvider.notifier)
+              .estimateFare(
+                pickup,
+                dropoff,
+                promoCode: _lastKnownState.appliedPromoCode,
+              );
+        }
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context)!.pickupPointRepriced),
+              ),
+            );
+        }
+        return false;
+      }
+      return step == PickupPointStep.ok;
+    } finally {
+      _venueBusy = false;
+    }
+  }
+
   Future<void> _checkPickupArea(LatLng pickup) async {
     final result = await ref
         .read(serviceAreaRepositoryProvider)
@@ -357,6 +408,12 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
         if (mounted) _checkPickupArea(pickup);
       });
     }
+    if (pickup != null && pickup != _venueCheckedPickup) {
+      _venueCheckedPickup = pickup;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _confirmPickupPoint();
+      });
+    }
     // Out of area per the check, or the estimate came back 422 for it.
     final outOfArea =
         _pickupOutOfArea ||
@@ -592,6 +649,9 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                     }
                     // Booking is account-based — a guest must log in first.
                     if (!ensureLoggedIn(context, ref)) return;
+                    // Inside an airport or mall: the pickup point first.
+                    if (!await _confirmPickupPoint()) return;
+                    if (!context.mounted) return;
 
                     final messenger = ScaffoldMessenger.of(context);
                     final outcome = await ref
@@ -605,6 +665,19 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                           dropoffAddress:
                               dropoffAddress ?? l10n.rideDropoffUnspecified,
                         );
+                    // Refused for the pickup point (none, or another
+                    // venue's): choose it again.
+                    final refusal = ref.read(bookingControllerProvider).error;
+                    if (outcome == DispatchOutcome.failed &&
+                        refusal is ApiError &&
+                        isPickupPointRefusal(refusal.code)) {
+                      ref.read(chosenPickupPointProvider.notifier).clear();
+                      await _confirmPickupPoint(
+                        force: true,
+                        notice: l10n.pickupPointRequiredNotice,
+                      );
+                      return;
+                    }
                     if (outcome == DispatchOutcome.priceChanged) {
                       // The open screen went stale and the re-price changed the
                       // fare: show it before booking.

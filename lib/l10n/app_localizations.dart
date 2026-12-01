@@ -8280,6 +8280,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note to the driver (optional)'**
   String get driverNoteOptional;
+
+  /// No description provided for @pickupPointSnapped.
+  ///
+  /// In en, this message translates to:
+  /// **'The pin moved to the nearest pickup point at {venue}'**
+  String pickupPointSnapped(String venue);
+
+  /// No description provided for @pickupPointChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pickup point: the driver comes here'**
+  String get pickupPointChosen;
+
+  /// No description provided for @pickupPointChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get pickupPointChange;
+
+  /// No description provided for @pickupPointConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm pickup point'**
+  String get pickupPointConfirm;
+
+  /// No description provided for @pickupPointListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup point'**
+  String get pickupPointListTitle;
+
+  /// No description provided for @pickupPointListHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This pickup is inside {venue}. Choose where the driver picks you up.'**
+  String pickupPointListHelp(String venue);
+
+  /// No description provided for @pickupPointRepriced.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup moved: check the price again before you book'**
+  String get pickupPointRepriced;
+
+  /// No description provided for @pickupPointRequiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This pickup needs a pickup point: choose where the driver picks you up.'**
+  String get pickupPointRequiredNotice;
 }
 
 class _AppLocalizationsDelegate

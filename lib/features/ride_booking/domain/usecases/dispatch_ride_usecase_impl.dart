@@ -31,6 +31,7 @@ class DispatchRideUseCaseImpl implements DispatchRideUseCase {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   }) {
     return _repository.createJob(
       pickupLat: pickupLat,
@@ -45,6 +46,7 @@ class DispatchRideUseCaseImpl implements DispatchRideUseCase {
       usePoints: usePoints,
       pointsToUse: pointsToUse,
       note: note,
+      pickupPointId: pickupPointId,
     );
   }
 }

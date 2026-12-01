@@ -33,5 +33,6 @@ abstract class RideBookingRepository {
     bool? usePoints,
     int? pointsToUse,
     String? note,
+    String? pickupPointId,
   });
 }

@@ -12,6 +12,36 @@ String? _target(String type, [String? jobId = 'j1']) =>
     });
 
 void main() {
+  test('pushes about a ride booked ahead reload the bookings', () {
+    bool refresh(String? type) =>
+        PushNotificationService.refreshesScheduledRides({'type': ?type});
+    expect(refresh('advance_booking_driver_found'), isTrue);
+    expect(refresh('advance_driver_changed'), isTrue);
+    expect(refresh('advance_booking_no_driver'), isTrue);
+    expect(refresh('job_queued'), isTrue);
+    expect(refresh('chat_message'), isFalse);
+    expect(refresh(null), isFalse);
+  });
+
+  test('isLive: the driver set off, not only claimed it', () {
+    ScheduledRide ride(Map<String, dynamic> extra) =>
+        ScheduledRide.fromJson({'id': 'j1', 'status': 'PENDING', ...extra});
+    expect(
+      ride({'reserved_driver_id': 'd1', 'advance_phase': 'RESERVED'}).isLive,
+      isFalse,
+    );
+    expect(ride({'advance_phase': 'DISPATCHING'}).isLive, isFalse);
+    expect(ride({'status': 'ACCEPTED', 'driver_id': 'd1'}).isLive, isTrue);
+    expect(
+      ride({
+        'status': 'ACCEPTED',
+        'driver_id': 'd1',
+        'advance_phase': 'LIVE',
+      }).isLive,
+      isTrue,
+    );
+  });
+
   group('advance booking push routing', () {
     test('booking still ahead → the booking', () {
       for (final t in [

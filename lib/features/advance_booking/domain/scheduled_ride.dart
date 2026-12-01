@@ -86,6 +86,14 @@ class ScheduledRide {
       !searchStarted &&
       (reschedulesLeft == null || reschedulesLeft! > 0);
 
+  /// The driver has set off: the ride is live (GET /jobs/active has it) and
+  /// is followed on the live screen. The backend gives it a driver_id and
+  /// moves it past PENDING then (advance_phase LIVE once they set off); a
+  /// driver who only claimed it is reserved_driver_id.
+  bool get isLive =>
+      phase == 'LIVE' ||
+      ((driverId?.isNotEmpty ?? false) && status != 'PENDING');
+
   /// A driver has taken it (or is reserved for it).
   bool get hasDriver =>
       (driverId?.isNotEmpty ?? false) ||

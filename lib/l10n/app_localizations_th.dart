@@ -4401,6 +4401,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get advanceStatusSearching => 'กำลังหาคนขับ';
 
   @override
+  String get advanceStatusLive => 'คนขับกำลังมารับ';
+
+  @override
   String get advanceListEmpty => 'ยังไม่มีงานจองล่วงหน้า';
 
   @override

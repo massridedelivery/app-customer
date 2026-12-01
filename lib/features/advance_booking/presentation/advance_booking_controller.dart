@@ -1,8 +1,10 @@
 import 'package:customer_app/core/managers/providers.dart';
+import 'package:customer_app/core/services/idempotency.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_config.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_refusal.dart';
 import 'package:customer_app/features/home/presentation/controllers/home_controller.dart';
 import 'package:customer_app/features/ride_booking/domain/usecases/validate_promo_usecase_impl.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// One advance booking being put together: the pickup time, the priced
@@ -79,9 +81,7 @@ class AdvanceBookingState {
     submitting: submitting ?? this.submitting,
     distanceKm: distanceKm != null ? distanceKm() : this.distanceKm,
     durationMin: durationMin != null ? durationMin() : this.durationMin,
-    promoDiscount: promoDiscount != null
-        ? promoDiscount()
-        : this.promoDiscount,
+    promoDiscount: promoDiscount != null ? promoDiscount() : this.promoDiscount,
     promoBase: promoBase != null ? promoBase() : this.promoBase,
   );
 }
@@ -93,7 +93,20 @@ final advanceBookingControllerProvider =
 
 class AdvanceBookingController extends Notifier<AdvanceBookingState> {
   @override
-  AdvanceBookingState build() => const AdvanceBookingState();
+  AdvanceBookingState build() {
+    _idempotencyKey = generateIdempotencyKey();
+    return const AdvanceBookingState();
+  }
+
+  /// One key for this booking, sent on every try of [submit]. When an answer
+  /// is lost (timeout) and the customer taps again, the backend returns the
+  /// job it already made rather than booking a second ride. It only matches
+  /// a job it saved, so a refused or failed try leaves nothing to replay.
+  /// A new key once a booking is made.
+  late String _idempotencyKey;
+
+  @visibleForTesting
+  String get idempotencyKey => _idempotencyKey;
 
   /// A new pickup time: price the trip for it.
   Future<void> setTime(DateTime at) async {
@@ -214,7 +227,11 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
     }
     state = state.copyWith(submitting: true);
     try {
-      return await ref.read(apiRepositoryProvider).scheduleJob(body);
+      final job = await ref
+          .read(apiRepositoryProvider)
+          .scheduleJob(body, idempotencyKey: _idempotencyKey);
+      _idempotencyKey = generateIdempotencyKey();
+      return job;
     } catch (e) {
       throw AdvanceRefusal.from(e) ?? e;
     } finally {

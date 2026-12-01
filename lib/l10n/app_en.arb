@@ -1537,6 +1537,7 @@
   "advanceStatusWaiting": "Awaiting driver",
   "advanceStatusDriver": "Driver assigned",
   "advanceStatusSearching": "Finding a driver",
+  "advanceStatusLive": "Driver on the way",
   "advanceListEmpty": "No rides booked ahead",
   "advanceBookNew": "Book ahead",
   "advanceDriverChangedBanner": "The driver can't make it. We're finding a new one · free to cancel",

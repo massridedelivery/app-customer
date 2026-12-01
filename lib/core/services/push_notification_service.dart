@@ -2,6 +2,7 @@ import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/core/services/ride_ongoing_notification.dart';
 import 'package:customer_app/features/call/presentation/call_controller.dart';
 import 'package:customer_app/features/chat/domain/chat_room_ids.dart';
+import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
 import 'package:customer_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:customer_app/features/inbox/presentation/inbox_controller.dart';
 import 'package:customer_app/router/app_routes.dart';
@@ -308,6 +309,7 @@ class PushNotificationService {
     if (_ref.read(authControllerProvider).isAuthenticated) {
       _ref.read(inboxControllerProvider.notifier).refresh();
     }
+    _refreshScheduledFor(message.data);
     final notification = message.notification;
     if (notification == null) return; // Data-only: nothing to display.
 
@@ -359,7 +361,25 @@ class PushNotificationService {
 
   void _handleMessageTap(RemoteMessage message) {
     if (_handleCallPush(message.data)) return;
+    _refreshScheduledFor(message.data);
     _openDeeplink(_targetPath(message.data));
+  }
+
+  /// A ride-booked-ahead push changed a booking (driver found or changed, no
+  /// driver, live): load the bookings again so an open list or detail shows
+  /// it. The banner is skipped while that booking is on screen.
+  void _refreshScheduledFor(Map<String, dynamic> data) {
+    if (!refreshesScheduledRides(data)) return;
+    if (!_ref.read(authControllerProvider).isAuthenticated) return;
+    _ref.invalidate(scheduledRidesProvider);
+  }
+
+  /// Whether a push with [data] is about a ride booked ahead.
+  @visibleForTesting
+  static bool refreshesScheduledRides(Map<String, dynamic> data) {
+    final type = data['type'];
+    return type is String &&
+        (type.startsWith('advance_') || type == 'job_queued');
   }
 
   /// `call_incoming` (rings, if it still does) and `call_ended`. Returns

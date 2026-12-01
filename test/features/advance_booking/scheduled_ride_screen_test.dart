@@ -227,6 +227,23 @@ void main() {
     expect(find.byKey(const Key('scheduledRideReschedule')), findsNothing);
   });
 
+  testWidgets('live: track the driver instead of moving or cancelling', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ScheduledRideScreen(jobId: 'j1'),
+      jobs: [
+        {..._job(driverId: 'd1', phase: 'LIVE'), 'status': 'ACCEPTED'},
+      ],
+    );
+    expect(find.byKey(const Key('scheduledRideTrack')), findsOneWidget);
+    expect(find.text('ติดตามคนขับของคุณ'), findsOneWidget);
+    expect(find.text('คนขับกำลังมารับ'), findsWidgets);
+    expect(find.byKey(const Key('scheduledRideCancel')), findsNothing);
+    expect(find.byKey(const Key('scheduledRideReschedule')), findsNothing);
+  });
+
   testWidgets('no moves left: no reschedule button', (tester) async {
     await _pump(
       tester,

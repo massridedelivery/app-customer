@@ -7987,6 +7987,24 @@ abstract class AppLocalizations {
   /// **'You have unpaid cancellation fees, so cash can\'t be used. Pay in the app.'**
   String get advanceErrOutstandingFees;
 
+  /// No description provided for @advanceErrOutstandingFeesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe ฿{amount} in cancellation fees. Payment is now set to the app: confirm again to book.'**
+  String advanceErrOutstandingFeesAmount(String amount);
+
+  /// No description provided for @advanceReplayCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking was already cancelled. Confirm again to book a new one.'**
+  String get advanceReplayCancelled;
+
+  /// No description provided for @advanceCancelFeeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The cancellation fee has changed. Check the new fee and confirm again.'**
+  String get advanceCancelFeeChanged;
+
   /// No description provided for @advanceErrArea.
   ///
   /// In en, this message translates to:

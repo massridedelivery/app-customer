@@ -12,6 +12,7 @@ import 'package:customer_app/features/advance_booking/presentation/advance_time_
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/features/ride_booking/presentation/vehicle_icon.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -81,9 +82,10 @@ class ScheduledRideScreen extends ConsumerWidget {
   }
 }
 
-/// Loads the bookings again when the app comes back to the front, so a
-/// booking opened before a driver took it doesn't stay stale (pushes that
-/// arrive while the app is open refresh it too: see PushNotificationService).
+/// Loads the bookings again when the screen opens and when the app comes
+/// back to the front, so a booking doesn't show a driver who has since
+/// given it back, or miss one who claimed it (pushes that arrive while the
+/// app is open refresh it too: see PushNotificationService).
 class RefreshScheduledOnResume extends ConsumerStatefulWidget {
   const RefreshScheduledOnResume({super.key, required this.child});
 
@@ -101,6 +103,14 @@ class _RefreshScheduledOnResumeState
   @override
   void initState() {
     super.initState();
+    // Read the ride again on every open: a driver may have claimed it, or
+    // given it back, since the list was loaded (only the first claim is
+    // pushed). A list not loaded yet is read anyway.
+    if (ref.exists(scheduledRidesProvider)) {
+      Future.microtask(() {
+        if (mounted) ref.invalidate(scheduledRidesProvider);
+      });
+    }
     _lifecycle = AppLifecycleListener(
       onResume: () => ref.invalidate(scheduledRidesProvider),
     );
@@ -568,7 +578,10 @@ class _BodyState extends ConsumerState<_Body> {
   }
 
   /// Shows what cancelling costs now (cancel-quote): free → the sheet that
-  /// says why; a fee → the dialog with the amount. Then cancels.
+  /// says why; a fee → the dialog with the amount. Then cancels, sending the
+  /// fee shown as expected_fee: when it has gone up since (a driver claimed
+  /// the ride, or the free-cancel time passed), nothing is cancelled and the
+  /// backend's new quote is shown to confirm again, never the old number.
   Future<void> _cancel({bool rebook = false}) async {
     final l10n = AppLocalizations.of(context)!;
     final api = ref.read(apiRepositoryProvider);
@@ -581,27 +594,49 @@ class _BodyState extends ConsumerState<_Body> {
       if (mounted) _snack(l10n.advanceLoadFailed);
       return;
     }
-    if (!mounted) return;
-    final free = quote.isFree || quote.fee <= 0;
-    final ok = free ? await _confirmFree(quote) : await _confirmFee(quote);
-    if (ok != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await api.cancelScheduledJob(ride.id);
-      if (!mounted) return;
-      _snack(l10n.scheduledRideCancelled);
-      ref.invalidate(scheduledRidesProvider);
-      if (rebook) {
-        context.go('/main');
-        context.push('/advance-booking');
-      } else {
-        context.canPop() ? context.pop() : context.go('/main');
+    while (mounted) {
+      final free = quote.isFree || quote.fee <= 0;
+      final ok = free ? await _confirmFree(quote) : await _confirmFee(quote);
+      if (ok != true || !mounted) return;
+      setState(() => _busy = true);
+      try {
+        await api.cancelScheduledJob(
+          ride.id,
+          expectedFee: free ? 0 : quote.fee,
+        );
+        if (!mounted) return;
+        _snack(l10n.scheduledRideCancelled);
+        ref.invalidate(scheduledRidesProvider);
+        if (rebook) {
+          context.go('/main');
+          context.push('/advance-booking');
+        } else {
+          context.canPop() ? context.pop() : context.go('/main');
+        }
+        return;
+      } catch (e) {
+        if (!mounted) return;
+        final changed = ScheduledCancelQuote.feeChangedIn(e);
+        if (changed == null) {
+          _snack(l10n.scheduledRideCancelFailed);
+          return;
+        }
+        // The fee went up: say so (the backend's Thai text), show the new
+        // one and ask again. The screen stays.
+        _snack(_errorText(e) ?? l10n.advanceCancelFeeChanged);
+        quote = changed;
+        ref.invalidate(scheduledRidesProvider);
+      } finally {
+        if (mounted) setState(() => _busy = false);
       }
-    } catch (_) {
-      if (mounted) _snack(l10n.scheduledRideCancelFailed);
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  static String? _errorText(Object e) {
+    if (e is! DioException) return null;
+    final data = e.response?.data;
+    final text = data is Map ? '${data['error'] ?? ''}'.trim() : '';
+    return text.isEmpty ? null : text;
   }
 
   /// Detail variant A: free to cancel, and why.

@@ -19,15 +19,29 @@ class LiveRideRepositoryImpl implements LiveRideRepository {
   LiveRideRepositoryImpl(this._dataSource);
 
   @override
-  Future<Either<Failure, double>> cancelRide(String jobId) async {
+  Future<Either<Failure, double>> cancelRide(
+    String jobId, {
+    double? expectedFee,
+  }) async {
     try {
-      final data = await _dataSource.cancelRide(jobId);
+      final data = await _dataSource.cancelRide(
+        jobId,
+        expectedFee: expectedFee,
+      );
       final fee = (data['cancellation_fee'] as num?)?.toDouble() ?? 0.0;
       return Right(fee);
     } on DioException catch (e) {
-      return Left(
-        ServerFailure(e.response?.data['message'] ?? 'Failed to cancel ride'),
-      );
+      final body = e.response?.data;
+      final map = body is Map ? body : const {};
+      final text = '${map['error'] ?? map['message'] ?? ''}'.trim();
+      if (e.response?.statusCode == 409 &&
+          map['code'] == 'CANCEL_FEE_CHANGED') {
+        final fee = map['cancellation_fee'];
+        return Left(
+          CancelFeeChangedFailure(text, fee: fee is num ? fee.toDouble() : 0),
+        );
+      }
+      return Left(ServerFailure(text.isEmpty ? 'Failed to cancel ride' : text));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

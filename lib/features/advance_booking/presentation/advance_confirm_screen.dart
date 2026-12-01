@@ -51,6 +51,13 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
       final job = await ctrl.submit();
       if (!mounted) return;
       ref.invalidate(scheduledRidesProvider);
+      // A retry after a lost answer returns the job as it is now: one
+      // cancelled since isn't a booking. The key is new now, so confirming
+      // again books a new ride.
+      if ('${job['status'] ?? ''}'.toUpperCase() == 'CANCELLED') {
+        _snack(l10n.advanceReplayCancelled);
+        return;
+      }
       _snack(l10n.advanceBooked);
       final id = '${job['id'] ?? ''}';
       final router = GoRouter.of(context);
@@ -90,8 +97,14 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
         ctrl.setPaymentMethod('PROMPTPAY');
         _snack(l10n.advanceErrCashNotAllowed);
       case AdvanceRefusalKind.outstandingFees:
+        // Cash only is refused: paying in the app books and carries the fees.
         ctrl.setPaymentMethod('PROMPTPAY');
-        _snack(l10n.advanceErrOutstandingFees);
+        final owed = r.amount;
+        _snack(
+          owed == null
+              ? l10n.advanceErrOutstandingFees
+              : l10n.advanceErrOutstandingFeesAmount(fmtBaht(owed)),
+        );
       case AdvanceRefusalKind.flightNumberInvalid:
         setState(() => _flightError = l10n.advanceFlightInvalid);
       case AdvanceRefusalKind.areaNotCovered:
@@ -198,7 +211,12 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
           final payment = !config.cashAllowed && state.paymentMethod == 'CASH'
               ? 'PROMPTPAY'
               : state.paymentMethod;
-          final airport = looksLikeAirport(home.pickupAddress);
+          // The backend says from the pickup point (v1.6.26); the address
+          // words are the fallback (an older backend, or outside its list).
+          final airport =
+              state.isAirport == true || looksLikeAirport(home.pickupAddress);
+          final airportWait =
+              state.airportWaitMinutes ?? config.airportWaitMinutes;
           final freeUntil = option.freeCancelUntil;
           final policy = advancePolicyParts(
             l10n,
@@ -209,7 +227,7 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                 ? fmtBaht(option.type.lateCancelFee)
                 : null,
             waitMinutes: airport && _flight.text.trim().isNotEmpty
-                ? config.airportWaitMinutes
+                ? airportWait
                 : config.waitMinutes,
           );
           final label = AppTypography.body2.copyWith(
@@ -399,7 +417,7 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                         ),
                         cursorColor: AppColors.primary,
                       ),
-                      if (config.airportWaitMinutes > config.waitMinutes) ...[
+                      if (airportWait > config.waitMinutes) ...[
                         const SizedBox(height: 8),
                         Container(
                           key: const Key('advanceFlightWaitNote'),
@@ -422,7 +440,7 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                               Expanded(
                                 child: Text(
                                   l10n.advanceFlightWaitNote(
-                                    '${config.airportWaitMinutes}',
+                                    '$airportWait',
                                     '${config.waitMinutes}',
                                   ),
                                   style: AppTypography.body3.copyWith(

@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 /// A ride booked ahead (งานจองล่วงหน้า), as `GET /api/customer/jobs/scheduled`
 /// returns it (backend job.Job: scheduled_at, advance_booking_fee,
 /// advance_policy, advance_phase, driver_id, reserved_driver_id).
@@ -87,12 +89,14 @@ class ScheduledRide {
       (reschedulesLeft == null || reschedulesLeft! > 0);
 
   /// The driver has set off: the ride is live (GET /jobs/active has it) and
-  /// is followed on the live screen. The backend gives it a driver_id and
-  /// moves it past PENDING then (advance_phase LIVE once they set off); a
-  /// driver who only claimed it is reserved_driver_id.
-  bool get isLive =>
-      phase == 'LIVE' ||
-      ((driverId?.isNotEmpty ?? false) && status != 'PENDING');
+  /// is followed on the live screen. A driver who only claimed it is
+  /// reserved_driver_id and leaves it PENDING; advance_phase isn't needed (a
+  /// ride taken from a real-time offer keeps DISPATCHING).
+  bool get isLive => liveStatuses.contains(status.toUpperCase());
+
+  /// The statuses of a ride under way (backend v1.6.26 answer: these alone;
+  /// COMPLETED / CANCELLED have a driver_id but are over).
+  static const liveStatuses = {'ACCEPTED', 'ARRIVED_AT_PICK_UP', 'PICKED_UP'};
 
   /// A driver has taken it (or is reserved for it).
   bool get hasDriver =>
@@ -173,6 +177,18 @@ class ScheduledCancelQuote {
 
   /// NO_DRIVER_YET | BEFORE_FREE_CANCEL_TIME | DRIVER_LATE | LATE_CANCEL.
   final String? reason;
+
+  /// The new quote in a 409 CANCEL_FEE_CHANGED answer to a cancel sent with
+  /// expected_fee (the fee went up: nothing was cancelled); null for any
+  /// other error.
+  static ScheduledCancelQuote? feeChangedIn(Object error) {
+    if (error is! DioException || error.response?.statusCode != 409) {
+      return null;
+    }
+    final data = error.response?.data;
+    if (data is! Map || data['code'] != 'CANCEL_FEE_CHANGED') return null;
+    return ScheduledCancelQuote.fromJson(Map<String, dynamic>.from(data));
+  }
 
   factory ScheduledCancelQuote.fromJson(Map<String, dynamic> json) {
     final fee = json['cancellation_fee'];

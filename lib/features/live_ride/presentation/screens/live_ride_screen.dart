@@ -1,3 +1,4 @@
+import 'package:customer_app/core/error/failures.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/features/profile/presentation/controllers/loyalty_providers.dart';
@@ -556,43 +557,63 @@ class _LiveRideScreenState extends ConsumerState<LiveRideScreen> {
     // the real amount from the backend (estimated_cancel_fee, SCRUM-65) rather
     // than a vague warning.
     final st = ref.read(liveRideControllerProvider);
-    final hasDriver = st.driverId?.isNotEmpty ?? false;
-    if (hasDriver) {
-      final l10n = AppLocalizations.of(context)!;
-      final fee = st.estimatedCancelFee ?? 0;
-      final content = fee > 0
-          ? l10n.liveCancelFeeConfirm(fee.toStringAsFixed(0))
-          : l10n.liveCancelMayFeeConfirm;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.liveCancelRideQuestion),
-          content: Text(content),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.liveNo),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(
-                l10n.liveConfirmCancel,
-                style: const TextStyle(color: AppColors.error),
+    var ask = st.driverId?.isNotEmpty ?? false;
+    // The fee shown is the fee sent (expected_fee, backend v1.6.26): when it
+    // has gone up since, nothing is cancelled and the new fee is asked about.
+    // Nothing shown (no driver yet) means free.
+    var fee = ask ? (st.estimatedCancelFee ?? 0) : 0.0;
+    String? changedText;
+    var success = false;
+    while (true) {
+      if (ask) {
+        final l10n = AppLocalizations.of(context)!;
+        final feeText = fee > 0
+            ? l10n.liveCancelFeeConfirm(fee.toStringAsFixed(0))
+            : l10n.liveCancelMayFeeConfirm;
+        final note = changedText;
+        final content = note == null || note.isEmpty
+            ? feeText
+            : '$note\n\n$feeText';
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.liveCancelRideQuestion),
+            content: Text(content),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(l10n.liveNo),
               ),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(
+                  l10n.liveConfirmCancel,
+                  style: const TextStyle(color: AppColors.error),
+                ),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted) return;
+      }
+      CancelFeeChangedFailure? changed;
+      success = await ref
+          .read(liveRideControllerProvider.notifier)
+          .cancelRide(expectedFee: fee, onFeeChanged: (c) => changed = c);
+      if (!mounted) return;
+      final next = changed;
+      if (next == null) break;
+      // The fee went up: ask again with the new one, never the old.
+      fee = next.fee;
+      changedText = next.message;
+      ask = true;
     }
 
     // What the cancel gives back (the backend refunds it by itself).
     final pointsUsed = st.driverProfile?.pointsUsed ?? 0;
     final code = ref.read(bookingControllerProvider).value?.appliedPromoCode;
     final usedVoucher = code?.toUpperCase().startsWith('RW-') ?? false;
-    final success = await ref
-        .read(liveRideControllerProvider.notifier)
-        .cancelRide();
+
     if (success && (pointsUsed > 0 || usedVoucher)) {
       ref.invalidate(loyaltySummaryProvider);
       ref.invalidate(vouchersProvider);

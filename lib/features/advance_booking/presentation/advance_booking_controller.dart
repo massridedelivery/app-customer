@@ -23,6 +23,9 @@ class AdvanceBookingState {
     this.durationMin,
     this.promoDiscount,
     this.promoBase,
+    this.isAirport,
+    this.airportName,
+    this.airportWaitMinutes,
   });
 
   /// The pickup time (UTC); null until the customer picks one.
@@ -42,6 +45,13 @@ class AdvanceBookingState {
   /// of [promoBase]; null when not known.
   final double? promoDiscount;
   final double? promoBase;
+
+  /// From the options answer (backend v1.6.26, by the pickup point): whether
+  /// the pickup is at an airport, which, and the wait a flight number buys.
+  /// Null from an older backend.
+  final bool? isAirport;
+  final String? airportName;
+  final int? airportWaitMinutes;
 
   /// The code's discount on [option]'s ride fare (never the advance fee),
   /// or 0 when it wasn't checked against this fare.
@@ -69,6 +79,9 @@ class AdvanceBookingState {
     double? Function()? durationMin,
     double? Function()? promoDiscount,
     double? Function()? promoBase,
+    bool? Function()? isAirport,
+    String? Function()? airportName,
+    int? Function()? airportWaitMinutes,
   }) => AdvanceBookingState(
     scheduledAt: scheduledAt ?? this.scheduledAt,
     options: options ?? this.options,
@@ -83,6 +96,11 @@ class AdvanceBookingState {
     durationMin: durationMin != null ? durationMin() : this.durationMin,
     promoDiscount: promoDiscount != null ? promoDiscount() : this.promoDiscount,
     promoBase: promoBase != null ? promoBase() : this.promoBase,
+    isAirport: isAirport != null ? isAirport() : this.isAirport,
+    airportName: airportName != null ? airportName() : this.airportName,
+    airportWaitMinutes: airportWaitMinutes != null
+        ? airportWaitMinutes()
+        : this.airportWaitMinutes,
   );
 }
 
@@ -142,8 +160,12 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
           .firstOrNull;
       final first = options.where((o) => o.bookable).firstOrNull;
       final trip = AdvanceOption.tripFrom(body);
+      final airport = AdvanceOption.airportFrom(body);
       state = state.copyWith(
         options: AsyncData(options),
+        isAirport: () => airport.isAirport,
+        airportName: () => airport.name,
+        airportWaitMinutes: () => airport.waitMinutes,
         distanceKm: () => trip.distanceKm,
         durationMin: () => trip.durationMin,
         selectedTypeId: () => (keep ?? first)?.type.vehicleTypeId,

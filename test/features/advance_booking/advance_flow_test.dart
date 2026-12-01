@@ -129,7 +129,45 @@ void main() {
     });
   });
 
+  test('options: the airport from the pickup point (v1.6.26)', () {
+    final a = AdvanceOption.airportFrom({
+      'is_airport': true,
+      'airport': {'code': 'BKK', 'name': 'สนามบินสุวรรณภูมิ'},
+      'airport_wait_minutes': 45,
+      'options': [],
+    });
+    expect(a.isAirport, isTrue);
+    expect(a.name, 'สนามบินสุวรรณภูมิ');
+    expect(a.waitMinutes, 45);
+    final no = AdvanceOption.airportFrom({
+      'is_airport': false,
+      'airport_wait_minutes': 45,
+    });
+    expect(no.isAirport, isFalse);
+    expect(no.name, isNull);
+    // An older backend says nothing: fall back to the address words.
+    final old = AdvanceOption.airportFrom({'options': []});
+    expect(old.isAirport, isNull);
+    expect(old.waitMinutes, isNull);
+  });
+
   group('AdvanceRefusal', () {
+    test('OUTSTANDING_FEES carries the amount owed', () {
+      final r = AdvanceRefusal.from(
+        _dio(422, {
+          'code': 'OUTSTANDING_FEES',
+          'error': 'มีค่ายกเลิกค้างชำระ จ่ายผ่านแอปเพื่อจองล่วงหน้าต่อ',
+          'amount': 60,
+        }),
+      )!;
+      expect(r.kind, AdvanceRefusalKind.outstandingFees);
+      expect(r.amount, 60);
+      expect(
+        AdvanceRefusal.from(_dio(422, {'code': 'OUTSTANDING_FEES'}))!.amount,
+        isNull,
+      );
+    });
+
     test('maps each 422 code', () {
       const codes = {
         'ADVANCE_DISABLED': AdvanceRefusalKind.disabled,

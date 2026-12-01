@@ -23,7 +23,7 @@ void main() {
     expect(refresh(null), isFalse);
   });
 
-  test('isLive: the driver set off, not only claimed it', () {
+  test('isLive: by status alone (ACCEPTED, at pickup, picked up)', () {
     ScheduledRide ride(Map<String, dynamic> extra) =>
         ScheduledRide.fromJson({'id': 'j1', 'status': 'PENDING', ...extra});
     expect(
@@ -31,15 +31,22 @@ void main() {
       isFalse,
     );
     expect(ride({'advance_phase': 'DISPATCHING'}).isLive, isFalse);
-    expect(ride({'status': 'ACCEPTED', 'driver_id': 'd1'}).isLive, isTrue);
+    for (final s in ['ACCEPTED', 'ARRIVED_AT_PICK_UP', 'PICKED_UP']) {
+      expect(ride({'status': s, 'driver_id': 'd1'}).isLive, isTrue, reason: s);
+    }
+    // A real-time offer keeps DISPATCHING; still live once ACCEPTED.
     expect(
       ride({
         'status': 'ACCEPTED',
         'driver_id': 'd1',
-        'advance_phase': 'LIVE',
+        'advance_phase': 'DISPATCHING',
       }).isLive,
       isTrue,
     );
+    // Over, though it has a driver.
+    for (final s in ['COMPLETED', 'CANCELLED']) {
+      expect(ride({'status': s, 'driver_id': 'd1'}).isLive, isFalse, reason: s);
+    }
   });
 
   group('advance booking push routing', () {

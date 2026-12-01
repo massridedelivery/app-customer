@@ -4464,6 +4464,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advanceStatusLive => 'Driver on the way';
 
   @override
+  String get advanceLiveBanner =>
+      'Your driver has set off and is on the way to you';
+
+  @override
   String get advanceListEmpty => 'No rides booked ahead';
 
   @override

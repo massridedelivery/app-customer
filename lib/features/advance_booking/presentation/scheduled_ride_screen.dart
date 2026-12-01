@@ -193,6 +193,41 @@ class _BodyState extends ConsumerState<_Body> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               children: [
+                // Live: say so first; the track button is at the bottom.
+                if (ride.isLive) ...[
+                  Container(
+                    key: const Key('scheduledRideLiveBanner'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.semanticSuccessBgLow,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.directions_car_rounded,
+                          size: 20,
+                          color: AppColors.semanticSuccessFgHigh,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.advanceLiveBanner,
+                            style: AppTypography.body2.copyWith(
+                              color: AppColors.semanticSuccessFgHigh,
+                              fontWeight: FontWeight.w600,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (banner != null) ...[
                   Container(
                     key: const Key('scheduledRideBanner'),

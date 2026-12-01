@@ -3,6 +3,8 @@ import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/core/services/idempotency.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_config.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_refusal.dart';
+import 'package:customer_app/features/advance_booking/domain/advance_repeat.dart';
+import 'package:customer_app/features/advance_booking/domain/advance_slots.dart';
 import 'package:customer_app/features/home/presentation/controllers/home_controller.dart';
 import 'package:customer_app/features/ride_booking/domain/usecases/validate_promo_usecase_impl.dart';
 import 'package:flutter/foundation.dart';
@@ -28,6 +30,9 @@ class AdvanceBookingState {
     this.isAirport,
     this.airportName,
     this.airportWaitMinutes,
+    this.repeat = false,
+    this.repeatDays = const [],
+    this.repeatEndsOn,
   });
 
   /// The pickup time (UTC); null until the customer picks one.
@@ -57,6 +62,13 @@ class AdvanceBookingState {
   final bool? isAirport;
   final String? airportName;
   final int? airportWaitMinutes;
+
+  /// Repeat this ride every week (จองซ้ำ, backend advance_recurring_enabled)
+  /// on [repeatDays] (1 Monday … 7 Sunday) until [repeatEndsOn] (a Bangkok
+  /// day; null for no end). A promo code isn't repeated.
+  final bool repeat;
+  final List<int> repeatDays;
+  final DateTime? repeatEndsOn;
 
   /// The code's discount on [option]'s ride fare (never the advance fee),
   /// or 0 when it wasn't checked against this fare.
@@ -88,6 +100,9 @@ class AdvanceBookingState {
     bool? Function()? isAirport,
     String? Function()? airportName,
     int? Function()? airportWaitMinutes,
+    bool? repeat,
+    List<int>? repeatDays,
+    DateTime? Function()? repeatEndsOn,
   }) => AdvanceBookingState(
     scheduledAt: scheduledAt ?? this.scheduledAt,
     options: options ?? this.options,
@@ -108,6 +123,9 @@ class AdvanceBookingState {
     airportWaitMinutes: airportWaitMinutes != null
         ? airportWaitMinutes()
         : this.airportWaitMinutes,
+    repeat: repeat ?? this.repeat,
+    repeatDays: repeatDays ?? this.repeatDays,
+    repeatEndsOn: repeatEndsOn != null ? repeatEndsOn() : this.repeatEndsOn,
   );
 }
 
@@ -222,6 +240,35 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
 
   void setNote(String note) => state = state.copyWith(note: note.trim());
 
+  /// Turns repeating on or off. On, it starts from the pickup day: Monday to
+  /// Friday for a weekday ride, else that day.
+  void setRepeat(bool on) {
+    var days = state.repeatDays;
+    final at = state.scheduledAt;
+    if (on && days.isEmpty) {
+      days = AdvanceRepeat.defaultDays(
+        at == null ? 1 : AdvanceSlots.toBangkok(at).weekday,
+      );
+    }
+    state = state.copyWith(repeat: on, repeatDays: days);
+  }
+
+  /// Adds or removes a weekday; the last one stays.
+  void toggleRepeatDay(int weekday) {
+    final days = {...state.repeatDays};
+    if (days.contains(weekday)) {
+      if (days.length == 1) return;
+      days.remove(weekday);
+    } else {
+      days.add(weekday);
+    }
+    state = state.copyWith(repeatDays: days.toList()..sort());
+  }
+
+  /// The last day to repeat on (a Bangkok day), or null for no end.
+  void setRepeatEndsOn(DateTime? day) =>
+      state = state.copyWith(repeatEndsOn: () => day);
+
   /// The POST /jobs/schedule body: the same as POST /jobs, plus scheduled_at
   /// and, for an airport pickup, flight_number.
   Map<String, dynamic>? requestBody() {
@@ -252,6 +299,49 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
           .read(chosenPickupPointProvider.notifier)
           .idFor(pickup),
     };
+  }
+
+  /// The POST /api/customer/advance-series body: the ride as for
+  /// /jobs/schedule without scheduled_at or a promo code, plus the Bangkok
+  /// time, the weekdays, the first day (the pickup's) and the last.
+  Map<String, dynamic>? seriesBody() {
+    final ride = requestBody();
+    final at = state.scheduledAt;
+    if (ride == null || at == null || state.repeatDays.isEmpty) return null;
+    final ends = state.repeatEndsOn;
+    ride
+      ..remove('scheduled_at')
+      ..remove('promo_code');
+    return {
+      ...ride,
+      'time': AdvanceRepeat.hhmm(at),
+      'weekdays': [...state.repeatDays]..sort(),
+      'starts_on': AdvanceRepeat.isoDay(at),
+      if (ends != null) 'ends_on': AdvanceRepeat.isoWallDay(ends),
+    };
+  }
+
+  /// POST /api/customer/advance-series with this booking's key: the days in
+  /// reach are booked now. Returns the series; throws an [AdvanceRefusal]
+  /// for a 422 with a code (the first day refused keeps nothing), else the
+  /// original error.
+  Future<Map<String, dynamic>> submitSeries() async {
+    final body = seriesBody();
+    if (body == null) {
+      throw const AdvanceRefusal(AdvanceRefusalKind.unknown);
+    }
+    state = state.copyWith(submitting: true);
+    try {
+      final series = await ref
+          .read(apiRepositoryProvider)
+          .createAdvanceSeries(body, idempotencyKey: _idempotencyKey);
+      _idempotencyKey = generateIdempotencyKey();
+      return series;
+    } catch (e) {
+      throw AdvanceRefusal.from(e) ?? e;
+    } finally {
+      if (ref.mounted) state = state.copyWith(submitting: false);
+    }
   }
 
   /// POST /api/customer/jobs/schedule. Returns the booked job; throws an

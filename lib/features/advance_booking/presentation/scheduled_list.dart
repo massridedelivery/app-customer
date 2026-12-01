@@ -52,6 +52,10 @@ class ScheduledBookingsList extends ConsumerWidget {
     final rides = ref.watch(scheduledRidesProvider);
     final fmt = advanceFormatOf(context);
     final now = DateTime.now();
+    // Repeating bookings (backend advance_recurring_enabled) are managed on
+    // their own screen; the link sits on top of the list.
+    final repeats =
+        ref.watch(advanceConfigProvider).value?.recurringEnabled == true;
     return rides.when(
       loading: () => const Center(child: MassLoadingM(size: 72)),
       error: (_, _) => ListView(
@@ -72,6 +76,11 @@ class ScheduledBookingsList extends ConsumerWidget {
           return ListView(
             key: const Key('scheduledListEmpty'),
             children: [
+              if (repeats)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: _SeriesLink(),
+                ),
               const SizedBox(height: 80),
               Center(
                 child: Text(
@@ -96,6 +105,7 @@ class ScheduledBookingsList extends ConsumerWidget {
           key: const Key('scheduledList'),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            if (repeats) const _SeriesLink(),
             for (final g in groups) ...[
               if (g.day != null)
                 Padding(
@@ -116,6 +126,53 @@ class ScheduledBookingsList extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// "การจองซ้ำ ›": opens the repeating bookings.
+class _SeriesLink extends StatelessWidget {
+  const _SeriesLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.foundationGrayscale300),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('scheduledSeriesLink'),
+        onTap: () => context.push('/advance-series'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.repeat_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.advanceSeriesTitle,
+                  style: AppTypography.label2.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

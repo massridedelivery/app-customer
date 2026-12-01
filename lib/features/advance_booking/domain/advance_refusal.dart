@@ -15,6 +15,9 @@ enum AdvanceRefusalKind {
   cannotReschedule, // CANNOT_RESCHEDULE
   tooManyReschedules, // TOO_MANY_RESCHEDULES
   areaNotCovered, // AREA_NOT_COVERED
+  recurringDisabled, // RECURRING_DISABLED
+  tooManySeries, // TOO_MANY_SERIES
+  invalidSchedule, // INVALID_SCHEDULE
   unknown,
 }
 
@@ -49,6 +52,9 @@ class AdvanceRefusal implements Exception {
     'CANNOT_RESCHEDULE' => AdvanceRefusalKind.cannotReschedule,
     'TOO_MANY_RESCHEDULES' => AdvanceRefusalKind.tooManyReschedules,
     'AREA_NOT_COVERED' => AdvanceRefusalKind.areaNotCovered,
+    'RECURRING_DISABLED' => AdvanceRefusalKind.recurringDisabled,
+    'TOO_MANY_SERIES' => AdvanceRefusalKind.tooManySeries,
+    'INVALID_SCHEDULE' => AdvanceRefusalKind.invalidSchedule,
     _ => AdvanceRefusalKind.unknown,
   };
 

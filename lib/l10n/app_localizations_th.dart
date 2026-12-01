@@ -4004,6 +4004,115 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get advanceRepeatTitle => 'จองซ้ำทุกสัปดาห์';
+
+  @override
+  String get advanceRepeatSubtitle =>
+      'เราจองให้ล่วงหน้าทีละวัน ราคาคิดตามวันนั้น';
+
+  @override
+  String get advanceRepeatUntil => 'ถึงวันที่';
+
+  @override
+  String get advanceRepeatNoEnd => 'ไม่กำหนด';
+
+  @override
+  String get advanceRepeatEveryDay => 'ทุกวัน';
+
+  @override
+  String get advanceRepeatPromoOff => 'โค้ดส่วนลดใช้กับจองซ้ำไม่ได้';
+
+  @override
+  String get advanceRepeatPriceNote =>
+      'ราคาต่อเที่ยว · แต่ละวันคิดราคาตอนที่จองให้';
+
+  @override
+  String advanceRepeatConfirm(String days, String time) {
+    return 'จองซ้ำ $days $time';
+  }
+
+  @override
+  String get advanceRepeatDone => 'ตั้งจองซ้ำแล้ว';
+
+  @override
+  String get advanceRepeatClearEnd => 'ไม่กำหนดวันสิ้นสุด';
+
+  @override
+  String get advanceErrRecurringDisabled =>
+      'ตอนนี้ยังจองซ้ำไม่ได้ ปิดจองซ้ำแล้วจองครั้งเดียวได้ตามปกติ';
+
+  @override
+  String get advanceErrTooManySeries =>
+      'คุณมีการจองซ้ำครบจำนวนแล้ว เลิกรายการเก่าก่อนจึงจะสร้างใหม่ได้';
+
+  @override
+  String get advanceErrInvalidSchedule =>
+      'วันหรือช่วงวันที่จองซ้ำไม่ถูกต้อง ตรวจอีกครั้ง';
+
+  @override
+  String get advanceSeriesActive => 'ใช้งาน';
+
+  @override
+  String get advanceSeriesPause => 'หยุดชั่วคราว';
+
+  @override
+  String get advanceSeriesResume => 'เปิดต่อ';
+
+  @override
+  String get advanceSeriesEnd => 'เลิกจองซ้ำ';
+
+  @override
+  String get advanceSeriesEndTitle => 'เลิกจองซ้ำนี้?';
+
+  @override
+  String get advanceSeriesEndBody =>
+      'วันที่ยังไม่มีคนขับรับจะยกเลิกให้ฟรี วันที่คนขับรับแล้วยังอยู่ ยกเลิกทีละวันได้';
+
+  @override
+  String get advanceSeriesEndKeep => 'ไม่เลิก';
+
+  @override
+  String advanceSeriesEnded(String count) {
+    return 'เลิกจองซ้ำแล้ว · ยกเลิกฟรี $count วัน';
+  }
+
+  @override
+  String get advanceSeriesPausedNote =>
+      'วันที่จองไว้แล้วยังอยู่ ไม่จองวันใหม่เพิ่ม';
+
+  @override
+  String advanceSeriesUntil(String date) {
+    return 'ถึง $date';
+  }
+
+  @override
+  String get advanceSeriesNew => 'สร้างการจองซ้ำ';
+
+  @override
+  String get advanceSeriesEmptyHelp =>
+      'เปิด \"จองซ้ำทุกสัปดาห์\" ในหน้ายืนยันงานจองล่วงหน้า';
+
+  @override
+  String get advanceSeriesActionFailed => 'ทำไม่สำเร็จ ลองใหม่อีกครั้ง';
+
+  @override
+  String advanceSeriesFailedDay(String date) {
+    return '$date จองไม่สำเร็จ';
+  }
+
+  @override
+  String get advanceSeriesReasonFees => 'มีค่ายกเลิกค้างชำระ';
+
+  @override
+  String get advanceSeriesReasonCash => 'ต้องชำระผ่านแอป';
+
+  @override
+  String get advanceSeriesReasonVehicle => 'รถประเภทนี้จองล่วงหน้าไม่ได้แล้ว';
+
+  @override
+  String get advanceSeriesReasonFull => 'งานจองล่วงหน้าเต็มจำนวน';
+
+  @override
   String supportOrderLabel(String service, String no) {
     return '$service · #$no';
   }

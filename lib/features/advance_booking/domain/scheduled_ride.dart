@@ -218,6 +218,8 @@ class AdvanceSeries {
     this.lastError,
     this.lastErrorOn,
     this.upcoming = const [],
+    this.endsOn,
+    this.paymentMethod,
   });
 
   final String id;
@@ -237,6 +239,18 @@ class AdvanceSeries {
   final String? lastError;
   final String? lastErrorOn;
   final List<SeriesDay> upcoming;
+
+  /// The last day (`2027-01-31`), null for no end.
+  final String? endsOn;
+
+  /// CASH / PROMPTPAY / … from the repeated ride.
+  final String? paymentMethod;
+
+  bool get paused => status == 'PAUSED';
+
+  /// The booked days still ahead, not cancelled ones.
+  List<SeriesDay> get bookedDays =>
+      upcoming.where((d) => d.status != 'CANCELLED').toList();
 
   factory AdvanceSeries.fromJson(Map<String, dynamic> json) {
     String? str(Object? v) {
@@ -261,6 +275,8 @@ class AdvanceSeries {
       dropoffAddress: str(req['dropoff_address']) ?? '',
       lastError: str(json['last_error']),
       lastErrorOn: str(json['last_error_on']),
+      endsOn: str(json['ends_on']),
+      paymentMethod: str(req['payment_method'])?.toUpperCase(),
       upcoming: json['upcoming'] is List
           ? (json['upcoming'] as List)
                 .whereType<Map>()

@@ -185,6 +185,30 @@ class _BookingCard extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
+              if (ride.note != null) ...[
+                const SizedBox(height: 4),
+                Row(
+                  key: Key('scheduledNote_${ride.id}'),
+                  children: [
+                    const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        ride.note!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption3.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

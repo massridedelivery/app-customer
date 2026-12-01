@@ -4573,4 +4573,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get advanceRideFareOnly => 'Fare';
+
+  @override
+  String get driverNoteTitle => 'Note to the driver';
+
+  @override
+  String get driverNoteSubtitle =>
+      'Directions, e.g. gate, floor, where you wait';
+
+  @override
+  String get driverNoteAdd => 'Add';
+
+  @override
+  String get driverNoteEdit => 'Edit';
+
+  @override
+  String get driverNoteHelp =>
+      'Every driver offered the ride sees it. For directions, not a phone number.';
+
+  @override
+  String get driverNoteHint =>
+      'Directions, e.g. gate 4, floor 1, by the coffee shop';
+
+  @override
+  String get driverNoteSave => 'Save';
+
+  @override
+  String get driverNoteRemove => 'Remove note';
+
+  @override
+  String get driverNoteOptional => 'Note to the driver (optional)';
 }

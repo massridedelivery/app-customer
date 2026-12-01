@@ -12,5 +12,6 @@ abstract class DispatchRideUseCase {
     String? promoCode,
     bool? usePoints,
     int? pointsToUse,
+    String? note,
   });
 }

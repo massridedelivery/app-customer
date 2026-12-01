@@ -1,3 +1,4 @@
+import 'package:customer_app/core/widgets/driver_note_sheet.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
@@ -384,6 +385,32 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    // The note to the driver (directions, never a phone).
+                    _PayChip(
+                      key: const Key('advanceNoteRow'),
+                      icon: Icons.chat_bubble_outline_rounded,
+                      iconColor: AppColors.primary,
+                      text: state.note.isEmpty
+                          ? l10n.driverNoteOptional
+                          : state.note,
+                      textColor: state.note.isEmpty
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                      dashed: state.note.isEmpty,
+                      trailing: Icons.chevron_right_rounded,
+                      onTap: () async {
+                        final next = await showDriverNoteSheet(
+                          context,
+                          initial: state.note,
+                        );
+                        if (next != null) {
+                          ref
+                              .read(advanceBookingControllerProvider.notifier)
+                              .setNote(next);
+                        }
+                      },
                     ),
                     if (airport) ...[
                       const SizedBox(height: 16),

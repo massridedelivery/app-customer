@@ -1573,5 +1573,14 @@
   "advanceCancelWithFee": "Cancel and pay ฿{baht}",
   "@advanceCancelWithFee": {"placeholders": {"baht": {"type": "String"}}},
   "advanceReportProblem": "Report a problem with this booking",
-  "advanceRideFareOnly": "Fare"
+  "advanceRideFareOnly": "Fare",
+  "driverNoteTitle": "Note to the driver",
+  "driverNoteSubtitle": "Directions, e.g. gate, floor, where you wait",
+  "driverNoteAdd": "Add",
+  "driverNoteEdit": "Edit",
+  "driverNoteHelp": "Every driver offered the ride sees it. For directions, not a phone number.",
+  "driverNoteHint": "Directions, e.g. gate 4, floor 1, by the coffee shop",
+  "driverNoteSave": "Save",
+  "driverNoteRemove": "Remove note",
+  "driverNoteOptional": "Note to the driver (optional)"
 }

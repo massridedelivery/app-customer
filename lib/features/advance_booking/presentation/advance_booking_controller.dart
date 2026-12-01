@@ -18,6 +18,7 @@ class AdvanceBookingState {
     this.paymentMethod = 'PROMPTPAY',
     this.promoCode,
     this.flightNumber = '',
+    this.note = '',
     this.submitting = false,
     this.distanceKm,
     this.durationMin,
@@ -35,6 +36,9 @@ class AdvanceBookingState {
   final String paymentMethod;
   final String? promoCode;
   final String flightNumber;
+
+  /// The note to the driver (trimmed; '' for none).
+  final String note;
   final bool submitting;
 
   /// The trip the options were priced for; null when the server didn't say.
@@ -74,6 +78,7 @@ class AdvanceBookingState {
     String? paymentMethod,
     String? Function()? promoCode,
     String? flightNumber,
+    String? note,
     bool? submitting,
     double? Function()? distanceKm,
     double? Function()? durationMin,
@@ -91,6 +96,7 @@ class AdvanceBookingState {
     paymentMethod: paymentMethod ?? this.paymentMethod,
     promoCode: promoCode != null ? promoCode() : this.promoCode,
     flightNumber: flightNumber ?? this.flightNumber,
+    note: note ?? this.note,
     submitting: submitting ?? this.submitting,
     distanceKm: distanceKm != null ? distanceKm() : this.distanceKm,
     durationMin: durationMin != null ? durationMin() : this.durationMin,
@@ -213,6 +219,8 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
   void setFlightNumber(String flight) =>
       state = state.copyWith(flightNumber: flight.trim());
 
+  void setNote(String note) => state = state.copyWith(note: note.trim());
+
   /// The POST /jobs/schedule body: the same as POST /jobs, plus scheduled_at
   /// and, for an airport pickup, flight_number.
   Map<String, dynamic>? requestBody() {
@@ -237,6 +245,7 @@ class AdvanceBookingController extends Notifier<AdvanceBookingState> {
       'promo_code': ?state.promoCode,
       'scheduled_at': at.toUtc().toIso8601String(),
       if (flight.isNotEmpty) 'flight_number': flight,
+      if (state.note.isNotEmpty) 'note': state.note,
     };
   }
 

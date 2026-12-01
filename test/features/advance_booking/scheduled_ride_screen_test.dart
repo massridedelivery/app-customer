@@ -258,6 +258,21 @@ void main() {
     expect(find.byKey(const Key('scheduledRideReschedule')), findsNothing);
   });
 
+  testWidgets('the note to the driver shows on the detail and the list', (
+    tester,
+  ) async {
+    final job = {..._job(), 'note': 'ประตู 4 ชั้น 1'};
+    await _pump(tester, const ScheduledRideScreen(jobId: 'j1'), jobs: [job]);
+    expect(find.byKey(const Key('scheduledRideNote')), findsOneWidget);
+    expect(find.text('ประตู 4 ชั้น 1'), findsOneWidget);
+    await _pump(
+      tester,
+      const Scaffold(body: ScheduledBookingsList()),
+      jobs: [job],
+    );
+    expect(find.byKey(const Key('scheduledNote_j1')), findsOneWidget);
+  });
+
   testWidgets('no moves left: no reschedule button', (tester) async {
     await _pump(
       tester,

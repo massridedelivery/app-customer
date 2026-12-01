@@ -7,6 +7,7 @@ import 'package:customer_app/features/ride_booking/domain/models/ride_quote.dart
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:customer_app/features/ride_booking/domain/models/vehicle_estimation.dart';
+import 'package:customer_app/features/ride_booking/presentation/controllers/ride_note_provider.dart';
 import 'package:customer_app/features/ride_booking/presentation/states/booking_state.dart';
 import 'package:customer_app/features/ride_booking/domain/usecases/estimate_fare_usecase_impl.dart';
 import 'package:customer_app/features/ride_booking/domain/usecases/validate_promo_usecase_impl.dart';
@@ -303,6 +304,7 @@ class BookingController extends _$BookingController {
         vehicleTypeId: currentState.vehicleTypeId,
         promoCode: currentState.appliedPromoCode,
         usePoints: currentState.usePoints ? true : null,
+        note: ref.read(rideDriverNoteProvider),
       );
       final code = currentState.appliedPromoCode;
       return currentState.copyWith(
@@ -343,6 +345,8 @@ class BookingController extends _$BookingController {
 
     final booked = booking;
     if (booked == null) return DispatchOutcome.failed;
+    // Booked: the next ride starts without this one's note.
+    ref.read(rideDriverNoteProvider.notifier).clear();
     // The welcome code is single-use: stop pre-filling it once a ride is
     // booked with it.
     await ref

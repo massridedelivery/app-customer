@@ -9,6 +9,7 @@ import 'package:customer_app/features/ride_booking/domain/models/ride_quote.dart
 import 'package:customer_app/features/ride_booking/domain/models/vehicle_estimation.dart';
 import 'package:customer_app/features/ride_booking/domain/repositories/ride_booking_repository.dart';
 import 'package:customer_app/features/ride_booking/presentation/controllers/booking_controller.dart';
+import 'package:customer_app/features/ride_booking/presentation/controllers/ride_note_provider.dart';
 import 'package:customer_app/features/ride_booking/presentation/states/booking_state.dart';
 import 'package:customer_app/features/ride_booking/presentation/widgets/ride_confirm_view.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
@@ -61,6 +62,7 @@ Map<String, dynamic> _estimation({
 class _FakeRepo implements RideBookingRepository {
   final estimates = <({String? promo, bool? use, int? amount})>[];
   final bookings = <({String payment, String? promo, bool? use, int? amount})>[];
+  final notes = <String?>[];
 
   /// Next estimate answers: an estimation map or an ApiError to throw.
   final estimateScript = <Object>[];
@@ -102,7 +104,9 @@ class _FakeRepo implements RideBookingRepository {
     String? promoCode,
     bool? usePoints,
     int? pointsToUse,
+    String? note,
   }) async {
+    notes.add(note);
     bookings.add((
       payment: paymentMethod,
       promo: promoCode,
@@ -233,6 +237,25 @@ void main() {
         use: true,
         amount: null,
       ));
+    });
+
+    test('the note to the driver goes with the booking, then clears', () async {
+      final repo = _FakeRepo();
+      final c = _container(repo);
+      final n = c.read(bookingControllerProvider.notifier);
+      repo.estimateScript.add(_estimation());
+      await n.estimateFare(_a, _b);
+      n.setVehicleType('car');
+      c.read(rideDriverNoteProvider.notifier).set('  ประตู 4 ชั้น 1  ');
+      final outcome = await n.dispatchRide(
+        pickup: _a,
+        dropoff: _b,
+        pickupAddress: 'A',
+        dropoffAddress: 'B',
+      );
+      expect(outcome, DispatchOutcome.booked);
+      expect(repo.notes.single, 'ประตู 4 ชั้น 1');
+      expect(c.read(rideDriverNoteProvider), '');
     });
 
     test('a refused friend code drops the code, re-prices, books nothing', () async {

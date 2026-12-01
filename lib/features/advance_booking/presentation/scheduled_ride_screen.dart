@@ -343,6 +343,27 @@ class _BodyState extends ConsumerState<_Body> {
                             style: secondary,
                           ),
                         ],
+                        if (ride.note != null) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            key: const Key('scheduledRideNote'),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(top: 2),
+                                child: Icon(
+                                  Icons.chat_bubble_outline_rounded,
+                                  size: 16,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(ride.note!, style: secondary),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),

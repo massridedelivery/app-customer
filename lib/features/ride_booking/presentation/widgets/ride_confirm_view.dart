@@ -1,3 +1,5 @@
+import 'package:customer_app/core/widgets/driver_note_sheet.dart';
+import 'package:customer_app/features/ride_booking/presentation/controllers/ride_note_provider.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/vehicle_name_th.dart';
@@ -77,6 +79,7 @@ class RideConfirmView extends ConsumerWidget {
     final pointsUsed = selected?.points?.usedPoints ?? 0;
     final pointsOff = selected?.points?.discount ?? 0;
     final priorFee = selected?.priorCancelFee ?? 0;
+    final note = ref.watch(rideDriverNoteProvider);
 
     Widget sectionLabel(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
@@ -287,6 +290,38 @@ class RideConfirmView extends ConsumerWidget {
                               ),
                             ],
                           ],
+                        ),
+                      ),
+
+                      // The note to the driver (directions, never a phone).
+                      sectionLabel(l10n.driverNoteTitle),
+                      _Card(
+                        padding: EdgeInsets.zero,
+                        child: _Row(
+                          key: const Key('rideNoteRow'),
+                          leading: const Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            color: AppColors.primary,
+                          ),
+                          title: l10n.driverNoteTitle,
+                          subtitle: note.isEmpty
+                              ? l10n.driverNoteSubtitle
+                              : note,
+                          subtitleMaxLines: 2,
+                          value: note.isEmpty
+                              ? l10n.driverNoteAdd
+                              : l10n.driverNoteEdit,
+                          onTap: () async {
+                            final next = await showDriverNoteSheet(
+                              context,
+                              initial: note,
+                            );
+                            if (next != null) {
+                              ref
+                                  .read(rideDriverNoteProvider.notifier)
+                                  .set(next);
+                            }
+                          },
                         ),
                       ),
                     ],
@@ -654,11 +689,13 @@ class _Row extends StatelessWidget {
     this.valueColor,
     this.onTap,
     this.trailing,
+    this.subtitleMaxLines,
   });
 
   final Widget leading;
   final String title;
   final String? subtitle;
+  final int? subtitleMaxLines;
   final String? value;
   final Color? valueColor;
   final VoidCallback? onTap;
@@ -690,6 +727,10 @@ class _Row extends StatelessWidget {
                     if (subtitle != null)
                       Text(
                         subtitle!,
+                        maxLines: subtitleMaxLines,
+                        overflow: subtitleMaxLines == null
+                            ? null
+                            : TextOverflow.ellipsis,
                         style: AppTypography.caption4.copyWith(
                           color: AppColors.textSecondary,
                         ),

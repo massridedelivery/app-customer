@@ -1397,5 +1397,14 @@
   "advanceCancelFeeBody": "เลยเวลายกเลิกฟรีและมีคนขับรับงานแล้ว ค่ายกเลิกจะรวมในเที่ยวถัดไปของคุณ",
   "advanceCancelWithFee": "ยกเลิกและเสีย ฿{baht}",
   "advanceReportProblem": "แจ้งปัญหางานจองล่วงหน้า",
-  "advanceRideFareOnly": "ค่าโดยสาร"
+  "advanceRideFareOnly": "ค่าโดยสาร",
+  "driverNoteTitle": "โน้ตถึงคนขับ",
+  "driverNoteSubtitle": "บอกทาง เช่น ประตู ชั้น ที่รอ",
+  "driverNoteAdd": "เพิ่ม",
+  "driverNoteEdit": "แก้ไข",
+  "driverNoteHelp": "คนขับทุกคนที่ได้รับงานจะเห็น ใช้บอกทาง ไม่ต้องใส่เบอร์โทร",
+  "driverNoteHint": "บอกทาง เช่น ประตู 4 ชั้น 1 รอหน้าร้านกาแฟ",
+  "driverNoteSave": "บันทึก",
+  "driverNoteRemove": "ลบโน้ต",
+  "driverNoteOptional": "โน้ตถึงคนขับ (ไม่บังคับ)"
 }

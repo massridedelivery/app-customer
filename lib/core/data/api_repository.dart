@@ -229,13 +229,21 @@ class ApiRepository {
     return data is Map<String, dynamic> ? data : const {};
   }
 
-  /// POST /api/customer/jobs/schedule
-  Future<Map<String, dynamic>> scheduleJob(Map<String, dynamic> body) async {
+  /// POST /api/customer/jobs/schedule. Send the same [idempotencyKey] for
+  /// every try of one booking: a repeat after a lost answer returns the job
+  /// already made instead of a second one (SCRUM-50).
+  Future<Map<String, dynamic>> scheduleJob(
+    Map<String, dynamic> body, {
+    String? idempotencyKey,
+  }) async {
     final res = await _dio.post(
       '/api/customer/jobs/schedule',
       data: body,
-      // Retry-safe create (SCRUM-50).
-      options: Options(headers: {kIdempotencyHeader: generateIdempotencyKey()}),
+      options: Options(
+        headers: {
+          kIdempotencyHeader: idempotencyKey ?? generateIdempotencyKey(),
+        },
+      ),
     );
     return res.data as Map<String, dynamic>;
   }

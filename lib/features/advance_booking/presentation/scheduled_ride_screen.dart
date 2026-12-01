@@ -49,34 +49,71 @@ class ScheduledRideScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final rides = ref.watch(scheduledRidesProvider);
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(l10n.scheduledRideTitle, style: AppTypography.heading4),
+    return RefreshScheduledOnResume(
+      child: Scaffold(
         backgroundColor: Colors.white,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: rides.when(
-        loading: () => const Center(child: MassLoadingM(size: 72)),
-        error: (e, _) => _Message(
-          text: l10n.advanceLoadFailed,
-          onRetry: () => ref.invalidate(scheduledRidesProvider),
+        appBar: AppBar(
+          title: Text(l10n.scheduledRideTitle, style: AppTypography.heading4),
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
         ),
-        data: (list) {
-          final ride = list.where((r) => r.id == jobId).firstOrNull;
-          if (ride == null) {
-            return _Message(
-              key: const Key('scheduledRideNotFound'),
-              text: l10n.scheduledRideNotFound,
-            );
-          }
-          return _Body(ride: ride, driverChanged: driverChanged);
-        },
+        body: rides.when(
+          loading: () => const Center(child: MassLoadingM(size: 72)),
+          error: (e, _) => _Message(
+            text: l10n.advanceLoadFailed,
+            onRetry: () => ref.invalidate(scheduledRidesProvider),
+          ),
+          data: (list) {
+            final ride = list.where((r) => r.id == jobId).firstOrNull;
+            if (ride == null) {
+              return _Message(
+                key: const Key('scheduledRideNotFound'),
+                text: l10n.scheduledRideNotFound,
+              );
+            }
+            return _Body(ride: ride, driverChanged: driverChanged);
+          },
+        ),
       ),
     );
   }
+}
+
+/// Loads the bookings again when the app comes back to the front, so a
+/// booking opened before a driver took it doesn't stay stale (pushes that
+/// arrive while the app is open refresh it too: see PushNotificationService).
+class RefreshScheduledOnResume extends ConsumerStatefulWidget {
+  const RefreshScheduledOnResume({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<RefreshScheduledOnResume> createState() =>
+      _RefreshScheduledOnResumeState();
+}
+
+class _RefreshScheduledOnResumeState
+    extends ConsumerState<RefreshScheduledOnResume> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(scheduledRidesProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Body extends ConsumerStatefulWidget {
@@ -348,28 +385,36 @@ class _BodyState extends ConsumerState<_Body> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: Row(
-              children: [
-                if (_canReschedule) ...[
-                  Expanded(
-                    child: _Outlined(
-                      key: const Key('scheduledRideReschedule'),
-                      label: l10n.advanceReschedule,
-                      onPressed: _busy ? null : _reschedule,
-                    ),
+            // Live: the driver is on the way, and the live screen has the
+            // map, chat and its own cancel.
+            child: ride.isLive
+                ? AdvancePrimaryButton(
+                    key: const Key('scheduledRideTrack'),
+                    label: l10n.trackDriver,
+                    onPressed: () => context.push('/live/${ride.id}'),
+                  )
+                : Row(
+                    children: [
+                      if (_canReschedule) ...[
+                        Expanded(
+                          child: _Outlined(
+                            key: const Key('scheduledRideReschedule'),
+                            label: l10n.advanceReschedule,
+                            onPressed: _busy ? null : _reschedule,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: _Outlined(
+                          key: const Key('scheduledRideCancel'),
+                          label: l10n.advanceCancel,
+                          danger: true,
+                          onPressed: _busy ? null : _cancel,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: _Outlined(
-                    key: const Key('scheduledRideCancel'),
-                    label: l10n.advanceCancel,
-                    danger: true,
-                    onPressed: _busy ? null : _cancel,
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ],
@@ -663,7 +708,13 @@ class AdvanceStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final (text, bg, fg) = ride.hasDriver
+    final (text, bg, fg) = ride.isLive
+        ? (
+            l10n.advanceStatusLive,
+            AppColors.semanticSuccessBgLow,
+            AppColors.semanticSuccessFgHigh,
+          )
+        : ride.hasDriver
         ? (
             l10n.advanceStatusDriver,
             AppColors.semanticSuccessBgLow,

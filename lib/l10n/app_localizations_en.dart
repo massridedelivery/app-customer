@@ -4461,6 +4461,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advanceStatusSearching => 'Finding a driver';
 
   @override
+  String get advanceStatusLive => 'Driver on the way';
+
+  @override
   String get advanceListEmpty => 'No rides booked ahead';
 
   @override

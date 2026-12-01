@@ -151,7 +151,10 @@ class _BookingCard extends StatelessWidget {
       child: InkWell(
         key: Key('scheduledCard_${ride.id}'),
         borderRadius: BorderRadius.circular(18),
-        onTap: () => context.push('/scheduled/${ride.id}'),
+        // A live ride is followed on the live screen.
+        onTap: () => context.push(
+          ride.isLive ? '/live/${ride.id}' : '/scheduled/${ride.id}',
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Column(

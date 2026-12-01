@@ -8041,6 +8041,12 @@ abstract class AppLocalizations {
   /// **'Finding a driver'**
   String get advanceStatusSearching;
 
+  /// No description provided for @advanceStatusLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver on the way'**
+  String get advanceStatusLive;
+
   /// No description provided for @advanceListEmpty.
   ///
   /// In en, this message translates to:

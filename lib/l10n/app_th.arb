@@ -1366,6 +1366,7 @@
   "advanceStatusWaiting": "รอคนขับ",
   "advanceStatusDriver": "มีคนขับแล้ว",
   "advanceStatusSearching": "กำลังหาคนขับ",
+  "advanceStatusLive": "คนขับกำลังมารับ",
   "advanceListEmpty": "ยังไม่มีงานจองล่วงหน้า",
   "advanceBookNew": "จองล่วงหน้า",
   "advanceDriverChangedBanner": "คนขับคนเดิมรับงานไม่ได้ กำลังหาคนขับใหม่ให้ · ยกเลิกได้ฟรี",

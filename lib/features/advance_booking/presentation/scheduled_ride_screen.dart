@@ -307,7 +307,15 @@ class _BodyState extends ConsumerState<_Body> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                _FareCard(ride: ride, payment: payment),
+                _FareCard(
+                  ride: ride,
+                  payment: payment,
+                  // The job only names its vehicle once a driver is on it.
+                  vehicleType: ref
+                      .watch(advanceConfigProvider)
+                      .value
+                      ?.typeById(ride.vehicleTypeId ?? ''),
+                ),
                 if (freeNow || policyRest.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   _PolicyBox(
@@ -761,9 +769,16 @@ class _PolicyBox extends StatelessWidget {
 /// Fare variant F5: the booked vehicle with the total, the fare and the
 /// advance fee in a grey box, then how it is paid.
 class _FareCard extends StatelessWidget {
-  const _FareCard({required this.ride, required this.payment});
+  const _FareCard({
+    required this.ride,
+    required this.payment,
+    this.vehicleType,
+  });
 
   final ScheduledRide ride;
+
+  /// The booked type from the config, for its name and icon.
+  final AdvanceVehicleType? vehicleType;
 
   /// "พร้อมเพย์" / "เงินสด"; null when the job doesn't say.
   final String? payment;
@@ -792,7 +807,11 @@ class _FareCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Image.asset(
-                  vehicleIconFor(ride.vehicleName ?? ''),
+                  vehicleIconFor(
+                    ride.vehicleName ??
+                        '${vehicleType?.vehicleKind ?? ''} '
+                            '${vehicleType?.displayName ?? ''}',
+                  ),
                   width: 56,
                   height: 36,
                   fit: BoxFit.contain,
@@ -804,7 +823,10 @@ class _FareCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ride.vehicleName ?? l10n.advanceTotalLabel,
+                      ride.vehicleName ??
+                          (vehicleType?.displayName.isNotEmpty == true
+                              ? vehicleType!.displayName
+                              : l10n.advanceTotalLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label1.copyWith(

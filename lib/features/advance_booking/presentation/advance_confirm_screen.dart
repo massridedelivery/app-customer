@@ -245,6 +245,11 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                       : () => context.pop(advanceRetimeResult),
                 ),
               ),
+              if (airport)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 0, 24, 4),
+                  child: AdvanceAirportTimeHint(),
+                ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -278,12 +283,14 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 8),
-                          _MoneyRow(
-                            l10n.advanceFeeLabel,
-                            option.type.fee,
-                            style: label,
-                          ),
+                          if (option.type.fee > 0) ...[
+                            const SizedBox(height: 8),
+                            _MoneyRow(
+                              l10n.advanceFeeLabel,
+                              option.type.fee,
+                              style: label,
+                            ),
+                          ],
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
                             child: _DashedLine(),
@@ -354,7 +361,8 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                             text: state.promoCode ?? l10n.advancePromoAdd,
                             textColor: AppColors.primary,
                             dashed: state.promoCode == null,
-                            onTap: () => _editPromo(state.promoCode, option.rideFare),
+                            onTap: () =>
+                                _editPromo(state.promoCode, option.rideFare),
                           ),
                         ),
                       ],
@@ -616,6 +624,40 @@ class _DashPainter extends CustomPainter {
 /// The pickup time on top of the confirm screen (Confirm B-1): a tear-off
 /// calendar day, the time large and the full date under it, and a pen to go
 /// back to the time wheel.
+/// Under the time at an airport pickup: the flight isn't tracked, so the
+/// time is when the customer will be out at the pickup point.
+class AdvanceAirportTimeHint extends StatelessWidget {
+  const AdvanceAirportTimeHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      key: const Key('advanceAirportTimeHint'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Icon(
+            Icons.flight_land_rounded,
+            size: 14,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            l10n.advanceAirportTimeHint,
+            style: AppTypography.caption5.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class AdvanceWhenCard extends StatelessWidget {
   const AdvanceWhenCard({
     super.key,
@@ -656,10 +698,7 @@ class AdvanceWhenCard extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              Text(
-                time,
-                style: AppTypography.heading2.copyWith(height: 1.2),
-              ),
+              Text(time, style: AppTypography.heading2.copyWith(height: 1.2)),
               Text(
                 fullDate,
                 style: AppTypography.body3.copyWith(
@@ -707,7 +746,11 @@ class _CalendarTile extends StatelessWidget {
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
       boxShadow: const [
-        BoxShadow(color: Color(0x24000000), blurRadius: 4, offset: Offset(0, 1)),
+        BoxShadow(
+          color: Color(0x24000000),
+          blurRadius: 4,
+          offset: Offset(0, 1),
+        ),
       ],
     ),
     clipBehavior: Clip.antiAlias,

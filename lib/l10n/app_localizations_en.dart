@@ -4003,7 +4003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scheduledRideWait(String minutes) {
-    return 'The driver waits up to $minutes minutes';
+    return 'The driver waits free for $minutes minutes';
   }
 
   @override
@@ -4382,8 +4382,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String advanceFlightWaitNote(String minutes, String usual) {
-    return 'With a flight number the driver waits up to $minutes min (usually $usual)';
+    return 'With a flight number the driver waits free for $minutes min (usually $usual)';
   }
+
+  @override
+  String get advanceAirportTimeHint =>
+      'Pick the time you\'ll be out at the pickup point, e.g. landing time + 45 min';
 
   @override
   String get advancePriceLocked => 'This price won\'t change at peak times';

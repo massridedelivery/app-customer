@@ -83,6 +83,7 @@ Future<_Adapter> _pump(
   Widget home, {
   required List<Map<String, dynamic>> jobs,
   Map<String, (int, Object)> answers = const {},
+  List<Map<String, dynamic>> vehicleTypes = const [],
 }) async {
   final adapter = _Adapter(answers);
   final dio = Dio(BaseOptions(baseUrl: 'https://test'))
@@ -100,6 +101,7 @@ Future<_Adapter> _pump(
             'min_lead_minutes': 30,
             'max_days': 7,
             'slot_minutes': 5,
+            'vehicle_types': vehicleTypes,
           }),
         ),
       ],
@@ -134,7 +136,7 @@ void main() {
       find.textContaining('หลังจากนั้นเสีย ฿60 ถ้ามีคนขับรับงานแล้ว'),
       findsOneWidget,
     );
-    expect(find.textContaining('คนขับรอได้ 10 นาที'), findsOneWidget);
+    expect(find.textContaining('คนขับรอฟรี 10 นาที'), findsOneWidget);
     expect(find.text('รอคนขับ'), findsOneWidget);
     expect(find.byKey(const Key('scheduledRideReschedule')), findsOneWidget);
     expect(find.byKey(const Key('scheduledRideCancel')), findsOneWidget);
@@ -146,6 +148,32 @@ void main() {
     );
     expect(find.byKey(const Key('scheduledRideReport')), findsOneWidget);
     expect(find.byKey(const Key('scheduledRideBanner')), findsNothing);
+  });
+
+  testWidgets('launch mode: no driver yet, fee 0 → config names the car, '
+      'no fee line', (tester) async {
+    await _pump(
+      tester,
+      const ScheduledRideScreen(jobId: 'j1'),
+      jobs: [
+        {..._job(), 'vehicle_type_id': 'vt-comfort', 'advance_booking_fee': 0},
+      ],
+      vehicleTypes: [
+        {
+          'vehicle_type_id': 'vt-comfort',
+          'display_name': 'Comfort Plus',
+          'vehicle_kind': 'car',
+          'advance_booking_fee': 0,
+        },
+      ],
+    );
+    final fare = find.byKey(const Key('scheduledRideFare'));
+    expect(
+      find.descendant(of: fare, matching: find.text('Comfort Plus')),
+      findsOneWidget,
+    );
+    expect(find.text('ค่าบริการจองล่วงหน้า'), findsNothing);
+    expect(find.text('฿0'), findsNothing);
   });
 
   testWidgets('still free to cancel: the green box leads with it', (
@@ -161,7 +189,7 @@ void main() {
     expect(find.textContaining('ยกเลิกฟรีถึง'), findsOneWidget);
     expect(
       find.text(
-        'หลังจากนั้นเสีย ฿60 ถ้ามีคนขับรับงานแล้ว · คนขับรอได้ 10 นาที · '
+        'หลังจากนั้นเสีย ฿60 ถ้ามีคนขับรับงานแล้ว · คนขับรอฟรี 10 นาที · '
         'เลื่อนได้อีก 3 ครั้ง',
       ),
       findsOneWidget,

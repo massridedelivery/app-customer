@@ -165,6 +165,12 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
                                   onChange: () => _pickTime(config),
                                 ),
                               ),
+                            if (at != null &&
+                                looksLikeAirport(home.pickupAddress))
+                              const Padding(
+                                padding: EdgeInsets.only(top: 6),
+                                child: AdvanceAirportTimeHint(),
+                              ),
                             if (!_routeReady)
                               _Hint(l10n.advanceChooseRouteFirst)
                             else if (at != null) ...[
@@ -180,10 +186,13 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
                               if (selected != null &&
                                   state.options.hasValue) ...[
                                 const SizedBox(height: 12),
+                                // No "฿0 fee" line: at launch the fee is 0.
                                 _FeeNote(
-                                  l10n.advanceFeeNote(
-                                    fmtBaht(selected.type.fee),
-                                  ),
+                                  selected.type.fee > 0
+                                      ? l10n.advanceFeeNote(
+                                          fmtBaht(selected.type.fee),
+                                        )
+                                      : l10n.advancePriceLocked,
                                 ),
                               ],
                             ],

@@ -11,6 +11,15 @@ class AuthFailure extends Failure {
   const AuthFailure(super.message);
 }
 
+/// 409 CANCEL_FEE_CHANGED: the cancel was sent with the fee the customer saw
+/// (expected_fee) and the fee now is higher, so nothing was cancelled.
+/// [fee] is the new fee to show and confirm; [message] the backend's text.
+class CancelFeeChangedFailure extends Failure {
+  const CancelFeeChangedFailure(super.message, {required this.fee});
+
+  final double fee;
+}
+
 /// Why `POST /auth/otp/send` didn't hand back a code.
 enum OtpSendError {
   /// 400 (INVALID_PHONE or a bad body): fix the number, stay on the phone screen.

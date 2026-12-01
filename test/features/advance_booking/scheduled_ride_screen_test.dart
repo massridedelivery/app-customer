@@ -16,10 +16,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Answers each request by its "METHOD path".
 class _Adapter implements HttpClientAdapter {
-  _Adapter(this.answers);
+  _Adapter(this.answers, [this.queued = const {}]);
 
   final Map<String, (int, Object)> answers;
+
+  /// Answers given in turn, before [answers].
+  final Map<String, List<(int, Object)>> queued;
   final calls = <String>[];
+  final bodies = <String, List<Object?>>{};
 
   @override
   Future<ResponseBody> fetch(
@@ -29,7 +33,11 @@ class _Adapter implements HttpClientAdapter {
   ) async {
     final key = '${options.method} ${options.path}';
     calls.add(key);
-    final (status, body) = answers[key] ?? (404, const {'error': 'x'});
+    (bodies[key] ??= []).add(options.data);
+    final turn = queued[key];
+    final (status, body) = turn != null && turn.isNotEmpty
+        ? turn.removeAt(0)
+        : answers[key] ?? (404, const {'error': 'x'});
     return ResponseBody.fromString(
       jsonEncode(body),
       status,
@@ -83,9 +91,12 @@ Future<_Adapter> _pump(
   Widget home, {
   required List<Map<String, dynamic>> jobs,
   Map<String, (int, Object)> answers = const {},
+  Map<String, List<(int, Object)>> queued = const {},
   List<Map<String, dynamic>> vehicleTypes = const [],
 }) async {
-  final adapter = _Adapter(answers);
+  final adapter = _Adapter(answers, {
+    for (final e in queued.entries) e.key: [...e.value],
+  });
   final dio = Dio(BaseOptions(baseUrl: 'https://test'))
     ..httpClientAdapter = adapter;
   await tester.pumpWidget(
@@ -280,8 +291,62 @@ void main() {
         'GET /api/customer/jobs/scheduled/j1/cancel-quote',
         'POST /api/customer/jobs/scheduled/j1/cancel',
       ]);
+      expect(adapter.bodies['POST /api/customer/jobs/scheduled/j1/cancel'], [
+        {'expected_fee': 0},
+      ]);
     },
   );
+
+  testWidgets('the fee went up (409): the new fee is asked about and sent', (
+    tester,
+  ) async {
+    final adapter = await _pump(
+      tester,
+      const ScheduledRideScreen(jobId: 'j1'),
+      jobs: [_job()],
+      answers: {
+        'GET /api/customer/jobs/scheduled/j1/cancel-quote': (
+          200,
+          {'is_free': true, 'cancellation_fee': 0, 'reason': 'NO_DRIVER_YET'},
+        ),
+      },
+      queued: {
+        'POST /api/customer/jobs/scheduled/j1/cancel': [
+          (
+            409,
+            {
+              'code': 'CANCEL_FEE_CHANGED',
+              'error':
+                  'ค่ายกเลิกเปลี่ยนไปแล้ว ตรวจสอบค่ายกเลิกใหม่แล้วยืนยันอีกครั้ง',
+              'cancellation_fee': 60,
+              'is_free': false,
+              'reason': 'LATE_CANCEL',
+            },
+          ),
+          (200, {'ok': true}),
+        ],
+      },
+    );
+    await tester.tap(find.byKey(const Key('scheduledRideCancel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scheduledRideCancelConfirm')));
+    await tester.pumpAndSettle();
+    // Nothing cancelled: still here, the backend's text and the new fee.
+    expect(find.byKey(const Key('scheduledRideTicket')), findsOneWidget);
+    expect(
+      find.text(
+        'ค่ายกเลิกเปลี่ยนไปแล้ว ตรวจสอบค่ายกเลิกใหม่แล้วยืนยันอีกครั้ง',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('ยกเลิกตอนนี้เสีย ฿60'), findsOneWidget);
+    await tester.tap(find.text('ยกเลิกและเสีย ฿60'));
+    await tester.pumpAndSettle();
+    expect(adapter.bodies['POST /api/customer/jobs/scheduled/j1/cancel'], [
+      {'expected_fee': 0},
+      {'expected_fee': 60.0},
+    ]);
+  });
 
   testWidgets('cancel with a fee shows the amount and can be kept', (
     tester,

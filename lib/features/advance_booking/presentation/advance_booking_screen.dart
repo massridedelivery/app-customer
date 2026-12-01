@@ -166,7 +166,8 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
                                 ),
                               ),
                             if (at != null &&
-                                looksLikeAirport(home.pickupAddress))
+                                (state.isAirport == true ||
+                                    looksLikeAirport(home.pickupAddress)))
                               const Padding(
                                 padding: EdgeInsets.only(top: 6),
                                 child: AdvanceAirportTimeHint(),

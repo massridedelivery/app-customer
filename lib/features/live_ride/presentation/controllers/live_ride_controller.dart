@@ -1,3 +1,4 @@
+import 'package:customer_app/core/error/failures.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:customer_app/features/live_ride/domain/models/driver_profile_model.dart';
@@ -100,8 +101,7 @@ class LiveRideController extends _$LiveRideController {
   }
 
   /// Whether a driver has been assigned to the job yet.
-  bool get _hasDriver =>
-      state.driverId != null && state.driverId!.isNotEmpty;
+  bool get _hasDriver => state.driverId != null && state.driverId!.isNotEmpty;
 
   /// Socket `data` is usually an object, but some events send it as a JSON
   /// string or a plain string (iOS 1.0.3: "String is not a subtype of Map").
@@ -394,8 +394,9 @@ class LiveRideController extends _$LiveRideController {
     final jobId = state.jobId;
     if (jobId == null || jobId.isEmpty) return;
     try {
-      final intent =
-          await ref.read(paymentRepositoryProvider).getIntentByJob(jobId);
+      final intent = await ref
+          .read(paymentRepositoryProvider)
+          .getIntentByJob(jobId);
       if (intent == null) return; // driver hasn't opened collection yet
       // Any terminal intent (paid, or voided when the driver switches to cash)
       // clears the latch; only a live, non-terminal intent surfaces the QR.
@@ -411,14 +412,30 @@ class LiveRideController extends _$LiveRideController {
     }
   }
 
-  Future<bool> cancelRide() async {
+  /// Cancels the ride. [expectedFee] is the fee the customer was shown: when
+  /// it has gone up, nothing is cancelled and [CancelFeeChangedFailure] comes
+  /// back through [onFeeChanged] with the new fee to confirm.
+  Future<bool> cancelRide({
+    double? expectedFee,
+    void Function(CancelFeeChangedFailure changed)? onFeeChanged,
+  }) async {
     if (state.jobId == null) return false;
 
     state = state.copyWith(isLoading: true, error: null);
-    final result = await ref.read(cancelRideUseCaseProvider).call(state.jobId!);
+    final result = await ref
+        .read(cancelRideUseCaseProvider)
+        .call(state.jobId!, expectedFee: expectedFee);
 
     return result.fold(
       (failure) {
+        if (failure is CancelFeeChangedFailure) {
+          state = state.copyWith(
+            isLoading: false,
+            estimatedCancelFee: failure.fee,
+          );
+          onFeeChanged?.call(failure);
+          return false;
+        }
         state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },

@@ -4434,6 +4434,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have unpaid cancellation fees, so cash can\'t be used. Pay in the app.';
 
   @override
+  String advanceErrOutstandingFeesAmount(String amount) {
+    return 'You owe ฿$amount in cancellation fees. Payment is now set to the app: confirm again to book.';
+  }
+
+  @override
+  String get advanceReplayCancelled =>
+      'This booking was already cancelled. Confirm again to book a new one.';
+
+  @override
+  String get advanceCancelFeeChanged =>
+      'The cancellation fee has changed. Check the new fee and confirm again.';
+
+  @override
   String get advanceErrArea => 'Not available in this area yet';
 
   @override

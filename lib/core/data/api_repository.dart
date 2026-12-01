@@ -263,9 +263,18 @@ class ApiRepository {
     return res.data as Map<String, dynamic>;
   }
 
-  /// POST /api/customer/jobs/scheduled/{id}/cancel
-  Future<Map<String, dynamic>> cancelScheduledJob(String id) async {
-    final res = await _dio.post('/api/customer/jobs/scheduled/$id/cancel');
+  /// POST /api/customer/jobs/scheduled/{id}/cancel, with [expectedFee] the
+  /// fee the customer was shown (cancel-quote's cancellation_fee): when the
+  /// fee now is higher nothing is cancelled and the backend answers 409
+  /// CANCEL_FEE_CHANGED with the new quote.
+  Future<Map<String, dynamic>> cancelScheduledJob(
+    String id, {
+    double? expectedFee,
+  }) async {
+    final res = await _dio.post(
+      '/api/customer/jobs/scheduled/$id/cancel',
+      data: expectedFee == null ? null : {'expected_fee': expectedFee},
+    );
     return res.data as Map<String, dynamic>;
   }
 

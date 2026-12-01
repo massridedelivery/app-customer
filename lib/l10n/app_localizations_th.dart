@@ -4374,6 +4374,19 @@ class AppLocalizationsTh extends AppLocalizations {
       'คุณมีค่ายกเลิกค้างชำระ จองด้วยเงินสดไม่ได้ เลือกชำระผ่านแอป';
 
   @override
+  String advanceErrOutstandingFeesAmount(String amount) {
+    return 'ค้างค่ายกเลิก ฿$amount · เปลี่ยนเป็นชำระผ่านแอปให้แล้ว กดยืนยันอีกครั้งเพื่อจอง';
+  }
+
+  @override
+  String get advanceReplayCancelled =>
+      'การจองนี้ถูกยกเลิกไปแล้ว กดยืนยันอีกครั้งเพื่อจองใหม่';
+
+  @override
+  String get advanceCancelFeeChanged =>
+      'ค่ายกเลิกเปลี่ยนไปแล้ว ตรวจสอบค่ายกเลิกใหม่แล้วยืนยันอีกครั้ง';
+
+  @override
   String get advanceErrArea => 'ยังไม่เปิดให้บริการในพื้นที่นี้';
 
   @override

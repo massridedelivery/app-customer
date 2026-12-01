@@ -205,6 +205,24 @@ class AdvanceOption {
     );
   }
 
+  /// The airport of a `GET …/options` body (backend v1.6.26): `is_airport`
+  /// (from the pickup point), `airport.name` and `airport_wait_minutes`;
+  /// each null when the backend didn't send it.
+  static ({bool? isAirport, String? name, int? waitMinutes}) airportFrom(
+    Object? body,
+  ) {
+    if (body is! Map) return (isAirport: null, name: null, waitMinutes: null);
+    final isAirport = body['is_airport'];
+    final airport = body['airport'];
+    final name = airport is Map ? '${airport['name'] ?? ''}'.trim() : '';
+    final wait = body['airport_wait_minutes'];
+    return (
+      isAirport: isAirport is bool ? isAirport : null,
+      name: name.isEmpty ? null : name,
+      waitMinutes: wait is num && wait > 0 ? wait.toInt() : null,
+    );
+  }
+
   /// The options of a `GET …/options` body (`{options: [...]}`).
   static List<AdvanceOption> listFrom(Object? body) {
     final list = body is Map ? body['options'] : null;

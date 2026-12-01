@@ -19,7 +19,13 @@ enum AdvanceRefusalKind {
 }
 
 class AdvanceRefusal implements Exception {
-  const AdvanceRefusal(this.kind, {this.code = '', this.title, this.message});
+  const AdvanceRefusal(
+    this.kind, {
+    this.code = '',
+    this.title,
+    this.message,
+    this.amount,
+  });
 
   final AdvanceRefusalKind kind;
   final String code;
@@ -27,6 +33,9 @@ class AdvanceRefusal implements Exception {
   /// The closed dialog's texts (ADVANCE_DISABLED only).
   final String? title;
   final String? message;
+
+  /// What the customer owes, in baht (OUTSTANDING_FEES, backend v1.6.26).
+  final double? amount;
 
   static AdvanceRefusalKind kindOf(String code) => switch (code) {
     'ADVANCE_DISABLED' => AdvanceRefusalKind.disabled,
@@ -63,6 +72,10 @@ class AdvanceRefusal implements Exception {
       code: code,
       title: text(data['title']),
       message: text(data['message']),
+      amount: switch (data['amount']) {
+        final num n when n > 0 => n.toDouble(),
+        _ => null,
+      },
     );
   }
 

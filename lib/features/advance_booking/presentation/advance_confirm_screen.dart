@@ -5,6 +5,9 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_config.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_refusal.dart';
+import 'package:customer_app/features/advance_booking/domain/advance_repeat.dart';
+import 'package:customer_app/features/advance_booking/domain/advance_slots.dart';
+import 'package:customer_app/features/advance_booking/presentation/advance_series_screen.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_booking_controller.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
 import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
@@ -53,6 +56,9 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
     final ctrl = ref.read(advanceBookingControllerProvider.notifier);
     ctrl.setFlightNumber(_flight.text);
     setState(() => _flightError = null);
+    if (ref.read(advanceBookingControllerProvider).repeat) {
+      return _submitSeries(config);
+    }
     try {
       final job = await ctrl.submit();
       if (!mounted) return;
@@ -75,6 +81,47 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
     } catch (_) {
       if (mounted) _snack(l10n.advanceErrGeneric);
     }
+  }
+
+  /// Repeat every week: POST /advance-series books the days in reach now,
+  /// then the repeating bookings screen shows them.
+  Future<void> _submitSeries(AdvanceConfig config) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await ref.read(advanceBookingControllerProvider.notifier).submitSeries();
+      if (!mounted) return;
+      ref
+        ..invalidate(scheduledRidesProvider)
+        ..invalidate(advanceSeriesProvider);
+      _snack(l10n.advanceRepeatDone);
+      final router = GoRouter.of(context);
+      router.go('/main');
+      router.push('/advance-series');
+    } on AdvanceRefusal catch (r) {
+      if (!mounted) return;
+      await _handleRefusal(r, config);
+    } catch (_) {
+      if (mounted) _snack(l10n.advanceErrGeneric);
+    }
+  }
+
+  /// The last day of a repeat: from the pickup day to 180 days ahead.
+  Future<void> _pickRepeatEnd(DateTime at, DateTime? current) async {
+    final start = AdvanceSlots.toBangkok(at);
+    final first = DateTime(start.year, start.month, start.day);
+    final last = first.add(const Duration(days: 180));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current == null
+          ? first.add(const Duration(days: 30))
+          : DateTime(current.year, current.month, current.day),
+      firstDate: first,
+      lastDate: last,
+    );
+    if (picked == null || !mounted) return;
+    ref
+        .read(advanceBookingControllerProvider.notifier)
+        .setRepeatEndsOn(DateTime.utc(picked.year, picked.month, picked.day));
   }
 
   Future<void> _handleRefusal(AdvanceRefusal r, AdvanceConfig config) async {
@@ -120,6 +167,15 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
         setState(() => _flightError = l10n.advanceFlightInvalid);
       case AdvanceRefusalKind.areaNotCovered:
         _snack(l10n.advanceErrArea);
+      case AdvanceRefusalKind.recurringDisabled:
+        // Switched off since the config was read: book this ride once.
+        ref.invalidate(advanceConfigProvider);
+        ctrl.setRepeat(false);
+        _snack(l10n.advanceErrRecurringDisabled);
+      case AdvanceRefusalKind.tooManySeries:
+        _snack(l10n.advanceErrTooManySeries);
+      case AdvanceRefusalKind.invalidSchedule:
+        _snack(l10n.advanceErrInvalidSchedule);
       default:
         _snack(l10n.advanceErrGeneric);
     }
@@ -253,8 +309,16 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                   .revalidatePromo(option.rideFare);
             });
           }
-          final discount = state.discountFor(option);
+          // A repeat isn't sent with a promo code, so it takes nothing off.
+          final repeat = config.recurringEnabled && state.repeat;
+          final discount = repeat ? 0.0 : state.discountFor(option);
           final total = option.fare - discount;
+          final th = Localizations.localeOf(context).languageCode == 'th';
+          final repeatDays = AdvanceRepeat.label(
+            state.repeatDays,
+            th: th,
+            everyDay: l10n.advanceRepeatEveryDay,
+          );
           return Column(
             children: [
               // Pinned so the time stays in view while the keyboard is up
@@ -292,6 +356,31 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                         durationMin: state.durationMin,
                       ),
                     ),
+                    if (config.recurringEnabled) ...[
+                      const SizedBox(height: 12),
+                      _RepeatCard(
+                        on: state.repeat,
+                        days: state.repeatDays,
+                        th: th,
+                        endsOn: state.repeatEndsOn == null
+                            ? null
+                            : fmt.day(state.repeatEndsOn!),
+                        onToggle: state.submitting
+                            ? null
+                            : (v) => ref
+                                  .read(
+                                    advanceBookingControllerProvider.notifier,
+                                  )
+                                  .setRepeat(v),
+                        onDay: (d) => ref
+                            .read(advanceBookingControllerProvider.notifier)
+                            .toggleRepeatDay(d),
+                        onEnd: () => _pickRepeatEnd(at, state.repeatEndsOn),
+                        onClearEnd: () => ref
+                            .read(advanceBookingControllerProvider.notifier)
+                            .setRepeatEndsOn(null),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     AdvanceCard(
                       child: Column(
@@ -342,7 +431,9 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  l10n.advancePriceLocked,
+                                  repeat
+                                      ? l10n.advanceRepeatPriceNote
+                                      : l10n.advancePriceLocked,
                                   style: AppTypography.body3.copyWith(
                                     color: AppColors.textSecondary,
                                   ),
@@ -383,16 +474,30 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: _PayChip(
-                            key: const Key('advancePromoRow'),
-                            icon: Icons.local_offer_outlined,
-                            iconColor: AppColors.primary,
-                            text: state.promoCode ?? l10n.advancePromoAdd,
-                            textColor: AppColors.primary,
-                            dashed: state.promoCode == null,
-                            onTap: () =>
-                                _editPromo(state.promoCode, option.rideFare),
-                          ),
+                          child: repeat
+                              // Not sent with a repeat (backend doesn't
+                              // repeat codes): say so instead of a field.
+                              ? _PayChip(
+                                  key: const Key('advancePromoRow'),
+                                  icon: Icons.local_offer_outlined,
+                                  iconColor: AppColors.textSecondary,
+                                  text: l10n.advanceRepeatPromoOff,
+                                  textColor: AppColors.textSecondary,
+                                  onTap: () =>
+                                      _snack(l10n.advanceRepeatPromoOff),
+                                )
+                              : _PayChip(
+                                  key: const Key('advancePromoRow'),
+                                  icon: Icons.local_offer_outlined,
+                                  iconColor: AppColors.primary,
+                                  text: state.promoCode ?? l10n.advancePromoAdd,
+                                  textColor: AppColors.primary,
+                                  dashed: state.promoCode == null,
+                                  onTap: () => _editPromo(
+                                    state.promoCode,
+                                    option.rideFare,
+                                  ),
+                                ),
                         ),
                       ],
                     ),
@@ -499,7 +604,9 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                   child: AdvancePrimaryButton(
                     key: const Key('advanceConfirmButton'),
-                    label: l10n.advanceConfirmButton(fmtBaht(total)),
+                    label: repeat
+                        ? l10n.advanceRepeatConfirm(repeatDays, fmt.clock(at))
+                        : l10n.advanceConfirmButton(fmtBaht(total)),
                     loading: state.submitting,
                     onPressed: () {
                       if (payment != state.paymentMethod) {
@@ -518,6 +625,201 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
       ),
     );
   }
+}
+
+/// "จองซ้ำทุกสัปดาห์" on the confirm screen (Recurring A): a switch; on, the
+/// weekdays as round buttons and the last day.
+class _RepeatCard extends StatelessWidget {
+  const _RepeatCard({
+    required this.on,
+    required this.days,
+    required this.th,
+    required this.endsOn,
+    required this.onToggle,
+    required this.onDay,
+    required this.onEnd,
+    required this.onClearEnd,
+  });
+
+  final bool on;
+  final List<int> days;
+  final bool th;
+
+  /// The last day, formatted; null for no end.
+  final String? endsOn;
+  final ValueChanged<bool>? onToggle;
+  final ValueChanged<int> onDay;
+  final VoidCallback onEnd;
+  final VoidCallback onClearEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AnimatedContainer(
+      key: const Key('advanceRepeatCard'),
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: on ? AppColors.primary.withValues(alpha: 0.04) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: on ? AppColors.primary : AppColors.foundationGrayscale300,
+          width: on ? 1.5 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.repeat_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.advanceRepeatTitle,
+                      style: AppTypography.label1.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      l10n.advanceRepeatSubtitle,
+                      style: AppTypography.body3.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: const Key('advanceRepeatSwitch'),
+                value: on,
+                onChanged: onToggle,
+                activeThumbColor: Colors.white,
+                activeTrackColor: AppColors.primary,
+              ),
+            ],
+          ),
+          if (on) ...[
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var d = 1; d <= 7; d++)
+                  _DayButton(
+                    key: Key('advanceRepeatDay$d'),
+                    label: AdvanceRepeat.short(d, th: th),
+                    selected: days.contains(d),
+                    onTap: () => onDay(d),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.foundationGrayscale200),
+            InkWell(
+              key: const Key('advanceRepeatEnd'),
+              onTap: onEnd,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10, right: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.advanceRepeatUntil,
+                        style: AppTypography.body2.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      endsOn ?? l10n.advanceRepeatNoEnd,
+                      style: AppTypography.body2.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (endsOn != null)
+                      GestureDetector(
+                        key: const Key('advanceRepeatClearEnd'),
+                        onTap: onClearEnd,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            semanticLabel: l10n.advanceRepeatClearEnd,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      )
+                    else
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A round weekday button: brand red when chosen.
+class _DayButton extends StatelessWidget {
+  const _DayButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: Material(
+      color: selected ? AppColors.primary : Colors.white,
+      shape: CircleBorder(
+        side: BorderSide(
+          color: selected
+              ? AppColors.primary
+              : AppColors.foundationGrayscale300,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              style: AppTypography.label3.copyWith(
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _MoneyRow extends StatelessWidget {

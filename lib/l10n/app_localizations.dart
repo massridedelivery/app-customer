@@ -7363,6 +7363,192 @@ abstract class AppLocalizations {
   /// **'{count} days booked'**
   String advanceSeriesBooked(String count);
 
+  /// No description provided for @advanceRepeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat every week'**
+  String get advanceRepeatTitle;
+
+  /// No description provided for @advanceRepeatSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We book each day ahead for you, priced on that day'**
+  String get advanceRepeatSubtitle;
+
+  /// No description provided for @advanceRepeatUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get advanceRepeatUntil;
+
+  /// No description provided for @advanceRepeatNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get advanceRepeatNoEnd;
+
+  /// No description provided for @advanceRepeatEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get advanceRepeatEveryDay;
+
+  /// No description provided for @advanceRepeatPromoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes don\'t apply to repeats'**
+  String get advanceRepeatPromoOff;
+
+  /// No description provided for @advanceRepeatPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Per ride · each day is priced when it\'s booked'**
+  String get advanceRepeatPriceNote;
+
+  /// No description provided for @advanceRepeatConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {days} at {time}'**
+  String advanceRepeatConfirm(String days, String time);
+
+  /// No description provided for @advanceRepeatDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating booking set'**
+  String get advanceRepeatDone;
+
+  /// No description provided for @advanceRepeatClearEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get advanceRepeatClearEnd;
+
+  /// No description provided for @advanceErrRecurringDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating bookings aren\'t available right now. Turn repeat off to book this ride once.'**
+  String get advanceErrRecurringDisabled;
+
+  /// No description provided for @advanceErrTooManySeries.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the most repeating bookings allowed. End one to make a new one.'**
+  String get advanceErrTooManySeries;
+
+  /// No description provided for @advanceErrInvalidSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Those days or dates don\'t work for a repeat. Check them again.'**
+  String get advanceErrInvalidSchedule;
+
+  /// No description provided for @advanceSeriesActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get advanceSeriesActive;
+
+  /// No description provided for @advanceSeriesPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get advanceSeriesPause;
+
+  /// No description provided for @advanceSeriesResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get advanceSeriesResume;
+
+  /// No description provided for @advanceSeriesEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End repeat'**
+  String get advanceSeriesEnd;
+
+  /// No description provided for @advanceSeriesEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End this repeat?'**
+  String get advanceSeriesEndTitle;
+
+  /// No description provided for @advanceSeriesEndBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Days no driver has taken yet are cancelled free. Days a driver has taken stay; cancel those one by one.'**
+  String get advanceSeriesEndBody;
+
+  /// No description provided for @advanceSeriesEndKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get advanceSeriesEndKeep;
+
+  /// No description provided for @advanceSeriesEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat ended · {count} days cancelled free'**
+  String advanceSeriesEnded(String count);
+
+  /// No description provided for @advanceSeriesPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Days already booked stay; no new days are booked'**
+  String get advanceSeriesPausedNote;
+
+  /// No description provided for @advanceSeriesUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String advanceSeriesUntil(String date);
+
+  /// No description provided for @advanceSeriesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New repeating booking'**
+  String get advanceSeriesNew;
+
+  /// No description provided for @advanceSeriesEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on \"Repeat every week\" when you confirm a booking ahead'**
+  String get advanceSeriesEmptyHelp;
+
+  /// No description provided for @advanceSeriesActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get advanceSeriesActionFailed;
+
+  /// No description provided for @advanceSeriesFailedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t book {date}'**
+  String advanceSeriesFailedDay(String date);
+
+  /// No description provided for @advanceSeriesReasonFees.
+  ///
+  /// In en, this message translates to:
+  /// **'unpaid cancellation fees'**
+  String get advanceSeriesReasonFees;
+
+  /// No description provided for @advanceSeriesReasonCash.
+  ///
+  /// In en, this message translates to:
+  /// **'pay in the app instead of cash'**
+  String get advanceSeriesReasonCash;
+
+  /// No description provided for @advanceSeriesReasonVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'this vehicle can\'t be booked ahead now'**
+  String get advanceSeriesReasonVehicle;
+
+  /// No description provided for @advanceSeriesReasonFull.
+  ///
+  /// In en, this message translates to:
+  /// **'too many bookings ahead'**
+  String get advanceSeriesReasonFull;
+
   /// No description provided for @supportOrderLabel.
   ///
   /// In en, this message translates to:

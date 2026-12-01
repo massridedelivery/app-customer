@@ -4057,6 +4057,116 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get advanceRepeatTitle => 'Repeat every week';
+
+  @override
+  String get advanceRepeatSubtitle =>
+      'We book each day ahead for you, priced on that day';
+
+  @override
+  String get advanceRepeatUntil => 'Until';
+
+  @override
+  String get advanceRepeatNoEnd => 'No end date';
+
+  @override
+  String get advanceRepeatEveryDay => 'Every day';
+
+  @override
+  String get advanceRepeatPromoOff => 'Codes don\'t apply to repeats';
+
+  @override
+  String get advanceRepeatPriceNote =>
+      'Per ride · each day is priced when it\'s booked';
+
+  @override
+  String advanceRepeatConfirm(String days, String time) {
+    return 'Repeat $days at $time';
+  }
+
+  @override
+  String get advanceRepeatDone => 'Repeating booking set';
+
+  @override
+  String get advanceRepeatClearEnd => 'No end date';
+
+  @override
+  String get advanceErrRecurringDisabled =>
+      'Repeating bookings aren\'t available right now. Turn repeat off to book this ride once.';
+
+  @override
+  String get advanceErrTooManySeries =>
+      'You have the most repeating bookings allowed. End one to make a new one.';
+
+  @override
+  String get advanceErrInvalidSchedule =>
+      'Those days or dates don\'t work for a repeat. Check them again.';
+
+  @override
+  String get advanceSeriesActive => 'Active';
+
+  @override
+  String get advanceSeriesPause => 'Pause';
+
+  @override
+  String get advanceSeriesResume => 'Resume';
+
+  @override
+  String get advanceSeriesEnd => 'End repeat';
+
+  @override
+  String get advanceSeriesEndTitle => 'End this repeat?';
+
+  @override
+  String get advanceSeriesEndBody =>
+      'Days no driver has taken yet are cancelled free. Days a driver has taken stay; cancel those one by one.';
+
+  @override
+  String get advanceSeriesEndKeep => 'Keep it';
+
+  @override
+  String advanceSeriesEnded(String count) {
+    return 'Repeat ended · $count days cancelled free';
+  }
+
+  @override
+  String get advanceSeriesPausedNote =>
+      'Days already booked stay; no new days are booked';
+
+  @override
+  String advanceSeriesUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get advanceSeriesNew => 'New repeating booking';
+
+  @override
+  String get advanceSeriesEmptyHelp =>
+      'Turn on \"Repeat every week\" when you confirm a booking ahead';
+
+  @override
+  String get advanceSeriesActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String advanceSeriesFailedDay(String date) {
+    return 'Couldn\'t book $date';
+  }
+
+  @override
+  String get advanceSeriesReasonFees => 'unpaid cancellation fees';
+
+  @override
+  String get advanceSeriesReasonCash => 'pay in the app instead of cash';
+
+  @override
+  String get advanceSeriesReasonVehicle =>
+      'this vehicle can\'t be booked ahead now';
+
+  @override
+  String get advanceSeriesReasonFull => 'too many bookings ahead';
+
+  @override
   String supportOrderLabel(String service, String no) {
     return '$service · #$no';
   }

@@ -300,6 +300,45 @@ class ApiRepository {
     return data is List ? data : const [];
   }
 
+  /// POST /api/customer/advance-series: repeat a ride on chosen weekdays.
+  /// One Idempotency-Key per booking (a repeated create returns the first
+  /// series). 422 RECURRING_DISABLED / TOO_MANY_SERIES / INVALID_SCHEDULE or
+  /// the first day's booking refusal.
+  Future<Map<String, dynamic>> createAdvanceSeries(
+    Map<String, dynamic> body, {
+    String? idempotencyKey,
+  }) async {
+    final res = await _dio.post(
+      '/api/customer/advance-series',
+      data: body,
+      options: Options(
+        headers: {
+          kIdempotencyHeader: idempotencyKey ?? generateIdempotencyKey(),
+        },
+      ),
+    );
+    final data = res.data;
+    return data is Map<String, dynamic> ? data : const {};
+  }
+
+  /// POST /api/customer/advance-series/{id}/pause: no more days are booked;
+  /// those already booked stay.
+  Future<void> pauseAdvanceSeries(String id) =>
+      _dio.post('/api/customer/advance-series/$id/pause');
+
+  /// POST /api/customer/advance-series/{id}/resume.
+  Future<void> resumeAdvanceSeries(String id) =>
+      _dio.post('/api/customer/advance-series/$id/resume');
+
+  /// DELETE /api/customer/advance-series/{id}: ends it for good. Days no
+  /// driver has yet are cancelled free (the count is returned); days a
+  /// driver holds stay.
+  Future<int> endAdvanceSeries(String id) async {
+    final res = await _dio.delete('/api/customer/advance-series/$id');
+    final n = res.data is Map ? (res.data as Map)['cancelled'] : null;
+    return n is num ? n.toInt() : 0;
+  }
+
   // ─── FOOD ORDERS ──────────────────────────────────────────────────────────
 
   /// POST /api/customer/orders

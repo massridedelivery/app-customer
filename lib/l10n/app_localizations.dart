@@ -7276,7 +7276,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduledRideWait.
   ///
   /// In en, this message translates to:
-  /// **'The driver waits up to {minutes} minutes'**
+  /// **'The driver waits free for {minutes} minutes'**
   String scheduledRideWait(String minutes);
 
   /// No description provided for @scheduledRideFlight.
@@ -7912,8 +7912,14 @@ abstract class AppLocalizations {
   /// No description provided for @advanceFlightWaitNote.
   ///
   /// In en, this message translates to:
-  /// **'With a flight number the driver waits up to {minutes} min (usually {usual})'**
+  /// **'With a flight number the driver waits free for {minutes} min (usually {usual})'**
   String advanceFlightWaitNote(String minutes, String usual);
+
+  /// No description provided for @advanceAirportTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the time you\'ll be out at the pickup point, e.g. landing time + 45 min'**
+  String get advanceAirportTimeHint;
 
   /// No description provided for @advancePriceLocked.
   ///

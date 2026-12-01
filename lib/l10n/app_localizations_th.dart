@@ -3950,7 +3950,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String scheduledRideWait(String minutes) {
-    return 'คนขับรอได้ $minutes นาที';
+    return 'คนขับรอฟรี $minutes นาที';
   }
 
   @override
@@ -4324,8 +4324,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String advanceFlightWaitNote(String minutes, String usual) {
-    return 'ใส่เที่ยวบิน คนขับรอได้ $minutes นาที (ปกติ $usual)';
+    return 'ใส่เที่ยวบิน คนขับรอฟรี $minutes นาที (ปกติ $usual)';
   }
+
+  @override
+  String get advanceAirportTimeHint =>
+      'เลือกเวลาที่ออกมาถึงจุดรับ เช่น เวลาเครื่องลง + 45 นาที';
 
   @override
   String get advancePriceLocked => 'ราคานี้ไม่เปลี่ยนตามช่วงเวลาเร่งด่วน';

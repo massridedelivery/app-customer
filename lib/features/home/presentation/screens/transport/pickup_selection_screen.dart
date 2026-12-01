@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class PickupSelectionScreen extends ConsumerStatefulWidget {
-  const PickupSelectionScreen({super.key});
+  const PickupSelectionScreen({super.key, this.advance = false});
+
+  /// From the advance booking: confirming returns to the place search.
+  final bool advance;
 
   @override
   ConsumerState<PickupSelectionScreen> createState() =>
@@ -104,7 +107,7 @@ class _PickupSelectionScreenState extends ConsumerState<PickupSelectionScreen> {
           ),
 
           // 2. Selection View Overlay
-          const Positioned.fill(child: RideSelectionView()),
+          Positioned.fill(child: RideSelectionView(advance: widget.advance)),
 
           // 3. Center Pin Marker (Pickup - Green)
           Center(

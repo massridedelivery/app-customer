@@ -5,6 +5,7 @@ import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 /// Returns a fixed HomeState and skips the real build() (geolocation, network,
@@ -171,5 +172,64 @@ void main() {
       expect(_confirmButton(tester).onPressed, isNotNull);
       expect(find.text('New place'), findsOneWidget);
     });
+  });
+
+  testWidgets('from the advance booking, confirming comes back with true '
+      'instead of going on to /booking', (tester) async {
+    Object? result;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () async =>
+                  result = await context.push<bool>('/select-dropoff'),
+              child: const Text('search'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/select-dropoff',
+          builder: (_, _) =>
+              const Scaffold(body: RideSelectionView(advance: true)),
+        ),
+        GoRoute(
+          path: '/booking',
+          builder: (_, _) => const Scaffold(body: Text('booking')),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeControllerProvider.overrideWith(
+            () => _FakeHomeController(
+              const HomeState(
+                selectionMode: RideSelectionMode.dropoff,
+                pickupLocation: _oldPickup,
+                pickupAddress: 'Home',
+                tempLocation: _newPin,
+                tempAddress: 'New place',
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('th'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('search'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'ถัดไป'));
+    await tester.pumpAndSettle();
+
+    expect(result, isTrue);
+    expect(find.text('booking'), findsNothing);
+    expect(find.text('search'), findsOneWidget);
   });
 }

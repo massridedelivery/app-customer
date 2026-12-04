@@ -9,6 +9,7 @@ import 'package:customer_app/features/advance_booking/domain/advance_format.dart
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// GET /api/customer/advance-booking/config — read fresh each time a screen
 /// that needs it opens (the admin can switch it at any moment).
@@ -17,7 +18,59 @@ final advanceConfigProvider = FutureProvider.autoDispose<AdvanceConfig>((
 ) async {
   final json = await ref.watch(apiRepositoryProvider).getAdvanceConfig();
   return AdvanceConfig.fromJson(json);
-});
+}, retry: advanceNoRetry);
+
+/// No provider-level retries for the advance reads: the HTTP layer already
+/// replays a failed GET, and Riverpod's ten more kept a dead connection
+/// spinning for ~40 s before the error and its retry button showed.
+Duration? advanceNoRetry(int retryCount, Object error) => null;
+
+/// Back from an advance page: pop, or — opened from a push, which replaces
+/// the whole stack — home, so the page is never a dead end.
+void advanceBack(BuildContext context) {
+  final router = GoRouter.maybeOf(context);
+  if (router == null) {
+    Navigator.of(context).maybePop();
+  } else if (router.canPop()) {
+    router.pop();
+  } else {
+    router.go('/main');
+  }
+}
+
+/// A page a push can open on its own: a back arrow and a system back that
+/// lead home when there is no page below.
+class AdvanceExitScope extends StatelessWidget {
+  const AdvanceExitScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return child;
+    return PopScope(
+      canPop: router.canPop(),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) router.go('/main');
+      },
+      child: child,
+    );
+  }
+}
+
+/// The app bar's back arrow for an [AdvanceExitScope] page.
+class AdvanceBackButton extends StatelessWidget {
+  const AdvanceBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BackButton(
+      key: const Key('advanceBack'),
+      onPressed: () => advanceBack(context),
+    );
+  }
+}
 
 /// Bangkok-time labels in the app's language.
 AdvanceFormat advanceFormatOf(BuildContext context) {

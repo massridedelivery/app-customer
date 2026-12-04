@@ -17,6 +17,8 @@ bool isValidThaiMobile(String input) {
 /// requires: `0812345678` / `812345678` / `+66812345678` → `+66812345678`.
 String toE164Thai(String input) {
   var p = compactPhone(input);
+  // `+66 081…`: the trunk 0 doesn't belong after the country code.
+  if (p.startsWith('+660')) return '+66${p.substring(4)}';
   if (p.startsWith('+')) return p;
   if (p.startsWith('66') && p.length >= 11) return '+$p';
   if (p.startsWith('0')) p = p.substring(1);
@@ -36,7 +38,9 @@ String displayThaiPhone(String e164) {
 
 /// Phone field input: drops spaces and dashes (typed or pasted), keeps digits
 /// and a leading `+`, and caps the number at 10 digits — 12 characters with
-/// `+66`.
+/// `+66`. A pasted `+66 081…` loses the 0 after the country code (not the
+/// last digit), and a pasted `66 81…` gets its `+`: a Thai number never
+/// starts with 66 without one.
 class ThaiMobileInputFormatter extends TextInputFormatter {
   const ThaiMobileInputFormatter();
 
@@ -46,8 +50,12 @@ class ThaiMobileInputFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     final raw = newValue.text;
-    final plus = raw.trimLeft().startsWith('+');
+    var plus = raw.trimLeft().startsWith('+');
     var digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (!plus && digits.startsWith('66')) plus = true;
+    if (plus && digits.startsWith('660')) {
+      digits = '66${digits.substring(3)}';
+    }
     final max = plus ? 11 : 10;
     if (digits.length > max) digits = digits.substring(0, max);
     final text = plus ? '+$digits' : digits;

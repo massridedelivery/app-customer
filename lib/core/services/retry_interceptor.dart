@@ -28,6 +28,10 @@ class RetryInterceptor extends Interceptor {
   /// `Options(extra: {RetryInterceptor.noRetryOn429: true})`.
   static const String noRetryOn429 = 'no_retry_on_429';
 
+  /// `Options(extra: {RetryInterceptor.noRetry: true})`: never replayed, for
+  /// a check the user is waiting on that has its own fallback.
+  static const String noRetry = 'no_retry';
+
   static const int _maxRetries = 3;
   static const int _baseDelayMs = 400;
   static const int _maxDelayMs = 6000;
@@ -58,6 +62,7 @@ class RetryInterceptor extends Interceptor {
   }
 
   bool _shouldRetry(DioException err) {
+    if (err.requestOptions.extra[noRetry] == true) return false;
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:

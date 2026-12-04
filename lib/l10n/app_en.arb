@@ -216,6 +216,7 @@
   "wallet": "Wallet",
   "creditCard": "Credit Card",
   "support": "Support",
+  "rideNoVehicles": "No vehicles for this trip right now",
   "calculatingPrice": "Calculating price...",
   "baseFareLabel": "Base fare",
   "promoLabel": "Coupon",

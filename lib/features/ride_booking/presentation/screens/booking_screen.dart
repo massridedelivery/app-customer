@@ -63,7 +63,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   // The venue check (pin-snap) of the pickup, run once per pickup: inside an
   // airport or mall the customer confirms a pickup point first (design P5).
   LatLng? _venueCheckedPickup;
-  bool _venueBusy = false;
+  Future<bool>? _venueCheck;
   bool _pickupOutOfArea = false;
   static const _nearbyRefreshInterval = Duration(seconds: 30);
 
@@ -116,46 +116,61 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   /// Inside a venue: the pickup-point step. Back true when booking may go
   /// on with the pickup as it is; false when the customer backed out, or
   /// the pickup moved to the point (the trip is priced again first).
+  ///
+  /// A tap while the check that ran on opening is still out waits for it
+  /// instead of being dropped without a word.
   Future<bool> _confirmPickupPoint({bool force = false, String? notice}) async {
-    if (_venueBusy) return false;
-    _venueBusy = true;
-    try {
-      final step = await ensurePickupPoint(
-        context,
-        ref,
-        force: force,
-        notice: notice,
-      );
-      if (!mounted) return false;
-      if (step == PickupPointStep.moved) {
-        final home = ref.read(homeControllerProvider);
-        final pickup = home.pickupLocation;
-        final dropoff = home.dropoffLocation;
-        _venueCheckedPickup = pickup;
-        if (pickup != null && dropoff != null) {
-          await ref
-              .read(bookingControllerProvider.notifier)
-              .estimateFare(
-                pickup,
-                dropoff,
-                promoCode: _lastKnownState.appliedPromoCode,
-              );
-        }
-        if (mounted) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(AppLocalizations.of(context)!.pickupPointRepriced),
-              ),
-            );
-        }
-        return false;
-      }
-      return step == PickupPointStep.ok;
-    } finally {
-      _venueBusy = false;
+    final running = _venueCheck;
+    if (running != null) {
+      final ok = await running;
+      if (!force || !mounted) return ok;
     }
+    final check = _runPickupPointCheck(force: force, notice: notice);
+    _venueCheck = check;
+    try {
+      return await check;
+    } finally {
+      if (identical(_venueCheck, check)) _venueCheck = null;
+    }
+  }
+
+  Future<bool> _runPickupPointCheck({
+    bool force = false,
+    String? notice,
+  }) async {
+    final step = await ensurePickupPoint(
+      context,
+      ref,
+      force: force,
+      notice: notice,
+    );
+    if (!mounted) return false;
+    if (step == PickupPointStep.moved) {
+      final home = ref.read(homeControllerProvider);
+      final pickup = home.pickupLocation;
+      final dropoff = home.dropoffLocation;
+      _venueCheckedPickup = pickup;
+      if (pickup != null && dropoff != null) {
+        await ref
+            .read(bookingControllerProvider.notifier)
+            .estimateFare(
+              pickup,
+              dropoff,
+              promoCode: _lastKnownState.appliedPromoCode,
+            );
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.pickupPointRepriced),
+            ),
+          );
+      }
+      return false;
+    }
+    return step == PickupPointStep.ok;
   }
 
   Future<void> _checkPickupArea(LatLng pickup) async {

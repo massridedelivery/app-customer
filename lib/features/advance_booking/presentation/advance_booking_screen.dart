@@ -102,7 +102,14 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
       return;
     }
     if (result != advanceRetimeResult) return;
-    final fresh = await ref.read(advanceConfigProvider.future);
+    // The time was refused (too soon or too far): pick again with fresh
+    // limits, or the ones held when they can't be read now.
+    AdvanceConfig fresh;
+    try {
+      fresh = await ref.read(advanceConfigProvider.future);
+    } catch (_) {
+      fresh = config;
+    }
     if (mounted) await _pickTime(fresh);
   }
 

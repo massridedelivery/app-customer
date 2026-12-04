@@ -1,4 +1,5 @@
 import 'package:customer_app/core/services/idempotency.dart';
+import 'package:customer_app/core/services/retry_interceptor.dart';
 import 'package:dio/dio.dart';
 
 /// Central repository that wraps all Customer API endpoints.
@@ -397,6 +398,8 @@ class ApiRepository {
     final res = await _dio.get(
       '/api/customer/pin-snap',
       queryParameters: {'lat': lat, 'lng': lng},
+      // The book tap waits on this and books anyway when it fails: no replays.
+      options: Options(extra: {RetryInterceptor.noRetry: true}),
     );
     return res.data as Map<String, dynamic>;
   }

@@ -216,6 +216,7 @@
   "wallet": "วอลเล็ท",
   "creditCard": "บัตรเครดิต",
   "support": "ช่วยเหลือ",
+  "rideNoVehicles": "ตอนนี้ยังไม่มีรถให้บริการสำหรับเส้นทางนี้",
   "calculatingPrice": "กำลังคำนวณราคา...",
   "baseFareLabel": "ค่าโดยสารเริ่มต้น",
   "promoLabel": "คูปอง",

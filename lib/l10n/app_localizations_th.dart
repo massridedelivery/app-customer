@@ -606,6 +606,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get support => 'ช่วยเหลือ';
 
   @override
+  String get rideNoVehicles => 'ตอนนี้ยังไม่มีรถให้บริการสำหรับเส้นทางนี้';
+
+  @override
   String get calculatingPrice => 'กำลังคำนวณราคา...';
 
   @override

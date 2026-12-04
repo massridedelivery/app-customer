@@ -27,7 +27,7 @@ final scheduledRidesProvider = FutureProvider.autoDispose<List<ScheduledRide>>((
       .whereType<Map>()
       .map((m) => ScheduledRide.fromJson(Map<String, dynamic>.from(m)))
       .toList();
-});
+}, retry: advanceNoRetry);
 
 /// `/scheduled/:id` (Detail variant D): one ride booked ahead — a status
 /// banner, the time and route, the driver once one has it, the price, the
@@ -51,31 +51,34 @@ class ScheduledRideScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final rides = ref.watch(scheduledRidesProvider);
     return RefreshScheduledOnResume(
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          title: Text(l10n.scheduledRideTitle, style: AppTypography.heading4),
+      child: AdvanceExitScope(
+        child: Scaffold(
           backgroundColor: Colors.white,
-          foregroundColor: AppColors.textPrimary,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-        ),
-        body: rides.when(
-          loading: () => const Center(child: MassLoadingM(size: 72)),
-          error: (e, _) => _Message(
-            text: l10n.advanceLoadFailed,
-            onRetry: () => ref.invalidate(scheduledRidesProvider),
+          appBar: AppBar(
+            leading: const AdvanceBackButton(),
+            title: Text(l10n.scheduledRideTitle, style: AppTypography.heading4),
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.textPrimary,
+            elevation: 0,
+            surfaceTintColor: Colors.transparent,
           ),
-          data: (list) {
-            final ride = list.where((r) => r.id == jobId).firstOrNull;
-            if (ride == null) {
-              return _Message(
-                key: const Key('scheduledRideNotFound'),
-                text: l10n.scheduledRideNotFound,
-              );
-            }
-            return _Body(ride: ride, driverChanged: driverChanged);
-          },
+          body: rides.when(
+            loading: () => const Center(child: MassLoadingM(size: 72)),
+            error: (e, _) => _Message(
+              text: l10n.advanceLoadFailed,
+              onRetry: () => ref.invalidate(scheduledRidesProvider),
+            ),
+            data: (list) {
+              final ride = list.where((r) => r.id == jobId).firstOrNull;
+              if (ride == null) {
+                return _Message(
+                  key: const Key('scheduledRideNotFound'),
+                  text: l10n.scheduledRideNotFound,
+                );
+              }
+              return _Body(ride: ride, driverChanged: driverChanged);
+            },
+          ),
         ),
       ),
     );
@@ -466,7 +469,7 @@ class _BodyState extends ConsumerState<_Body> {
                           child: _Outlined(
                             key: const Key('scheduledRideReschedule'),
                             label: l10n.advanceReschedule,
-                            onPressed: _busy ? null : _reschedule,
+                            onPressed: _busy ? null : () => _once(_reschedule),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -476,7 +479,7 @@ class _BodyState extends ConsumerState<_Body> {
                           key: const Key('scheduledRideCancel'),
                           label: l10n.advanceCancel,
                           danger: true,
-                          onPressed: _busy ? null : _cancel,
+                          onPressed: _busy ? null : () => _once(_cancel),
                         ),
                       ),
                     ],
@@ -505,6 +508,21 @@ class _BodyState extends ConsumerState<_Body> {
         },
       ).toString(),
     );
+  }
+
+  // One move or cancel at a time: a second tap while the first still loads
+  // the config or the cancel quote would open a second sheet (and could
+  // spend two moves).
+  bool _opening = false;
+
+  Future<void> _once(Future<void> Function() run) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await run();
+    } finally {
+      _opening = false;
+    }
   }
 
   /// Move the pickup: the same wheel as booking, then PATCH.

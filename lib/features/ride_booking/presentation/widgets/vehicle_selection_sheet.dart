@@ -133,14 +133,20 @@ class VehicleSelectionSheet extends ConsumerWidget {
                           // Without a pickup/dropoff no estimate is ever sent,
                           // and a failed one never retries on its own — so
                           // only say "calculating" while one can still land.
+                          // An estimate that came back with no vehicle for
+                          // this trip won't change by waiting: say so, with a
+                          // retry, instead of "calculating" for good.
                           message: isMissingLocation
                               ? l10n.selectPickupFirst
                               : bookingAsync.hasError
                               ? l10n.fareEstimateFailed
+                              : bookingState.estimatedAt != null
+                              ? l10n.rideNoVehicles
                               : l10n.calculatingPrice,
                           actionLabel: isMissingLocation
                               ? l10n.choosePickupAction
-                              : bookingAsync.hasError
+                              : bookingAsync.hasError ||
+                                    bookingState.estimatedAt != null
                               ? l10n.retry
                               : null,
                           onAction: isMissingLocation

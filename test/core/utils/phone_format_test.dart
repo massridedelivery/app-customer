@@ -9,6 +9,7 @@ void main() {
     expect(toE164Thai('+66812345678'), '+66812345678');
     expect(toE164Thai('66812345678'), '+66812345678');
     expect(toE164Thai('081-234 5678'), '+66812345678');
+    expect(toE164Thai('+66 081 234 5678'), '+66812345678');
   });
 
   test('valid Thai E.164', () {
@@ -52,6 +53,12 @@ void main() {
     expect(type('+66 81 234 5678'), '+66812345678');
     expect(type('+6681234567890'), '+66812345678');
     expect(type('08a1'), '081');
+    // Pasted with the trunk 0 kept after +66: the 0 goes, not the last digit.
+    expect(type('+66 081 234 5678'), '+66812345678');
+    expect(type('+66 (0) 81 234 5678'), '+66812345678');
+    // Pasted without the +: a Thai number never starts with 66.
+    expect(type('66 81 234 5678'), '+66812345678');
+    expect(type('66812345678'), '+66812345678');
   });
 
   test('INVALID_PHONE carries the server text', () {

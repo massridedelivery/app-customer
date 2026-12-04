@@ -22,7 +22,7 @@ final advanceSeriesProvider = FutureProvider.autoDispose<List<AdvanceSeries>>((
       .whereType<Map>()
       .map((m) => AdvanceSeries.fromJson(Map<String, dynamic>.from(m)))
       .toList();
-});
+}, retry: advanceNoRetry);
 
 /// `/advance-series` (Recurring E): each repeating booking with its time and
 /// days, route, the days already booked, the latest day that could not be
@@ -54,8 +54,11 @@ class _AdvanceSeriesScreenState extends ConsumerState<AdvanceSeriesScreen> {
         _snack(AppLocalizations.of(context)!.advanceSeriesActionFailed);
       }
     } finally {
-      ref.invalidate(advanceSeriesProvider);
-      if (mounted) setState(() => _busy = null);
+      // Left the page meanwhile: the list loads fresh when it opens again.
+      if (mounted) {
+        ref.invalidate(advanceSeriesProvider);
+        setState(() => _busy = null);
+      }
     }
   }
 
@@ -97,109 +100,113 @@ class _AdvanceSeriesScreenState extends ConsumerState<AdvanceSeriesScreen> {
     final secondary = AppTypography.body2.copyWith(
       color: AppColors.textSecondary,
     );
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(l10n.advanceSeriesTitle, style: AppTypography.heading4),
+    return AdvanceExitScope(
+      child: Scaffold(
         backgroundColor: Colors.white,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: series.when(
-              loading: () => const Center(child: MassLoadingM(size: 72)),
-              error: (e, _) => Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(advanceSeriesProvider),
-                  child: Text(l10n.advanceLoadFailed),
+        appBar: AppBar(
+          leading: const AdvanceBackButton(),
+          title: Text(l10n.advanceSeriesTitle, style: AppTypography.heading4),
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: series.when(
+                loading: () => const Center(child: MassLoadingM(size: 72)),
+                error: (e, _) => Center(
+                  child: TextButton(
+                    onPressed: () => ref.invalidate(advanceSeriesProvider),
+                    child: Text(l10n.advanceLoadFailed),
+                  ),
                 ),
-              ),
-              data: (list) => list.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.repeat_rounded,
-                              size: 40,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.advanceSeriesEmpty,
-                              key: const Key('advanceSeriesEmpty'),
-                              style: AppTypography.label1.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.advanceSeriesEmptyHelp,
-                              textAlign: TextAlign.center,
-                              style: secondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: () async =>
-                          ref.invalidate(advanceSeriesProvider),
-                      child: ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                        itemCount: list.length + 1,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, i) {
-                          if (i == list.length) {
-                            return Text(
-                              l10n.advanceSeriesEndBody,
-                              style: AppTypography.body3.copyWith(
+                data: (list) => list.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.repeat_rounded,
+                                size: 40,
                                 color: AppColors.textSecondary,
                               ),
+                              const SizedBox(height: 12),
+                              Text(
+                                l10n.advanceSeriesEmpty,
+                                key: const Key('advanceSeriesEmpty'),
+                                style: AppTypography.label1.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.advanceSeriesEmptyHelp,
+                                textAlign: TextAlign.center,
+                                style: secondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: () async =>
+                            ref.invalidate(advanceSeriesProvider),
+                        child: ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          itemCount: list.length + 1,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, i) {
+                            if (i == list.length) {
+                              return Text(
+                                l10n.advanceSeriesEndBody,
+                                style: AppTypography.body3.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              );
+                            }
+                            final s = list[i];
+                            return _SeriesCard(
+                              series: s,
+                              busy: _busy == s.id,
+                              onPause: () => _run(
+                                s.id,
+                                () => ref
+                                    .read(apiRepositoryProvider)
+                                    .pauseAdvanceSeries(s.id),
+                              ),
+                              onResume: () => _run(
+                                s.id,
+                                () => ref
+                                    .read(apiRepositoryProvider)
+                                    .resumeAdvanceSeries(s.id),
+                              ),
+                              onEnd: () => _end(s),
                             );
-                          }
-                          final s = list[i];
-                          return _SeriesCard(
-                            series: s,
-                            busy: _busy == s.id,
-                            onPause: () => _run(
-                              s.id,
-                              () => ref
-                                  .read(apiRepositoryProvider)
-                                  .pauseAdvanceSeries(s.id),
-                            ),
-                            onResume: () => _run(
-                              s.id,
-                              () => ref
-                                  .read(apiRepositoryProvider)
-                                  .resumeAdvanceSeries(s.id),
-                            ),
-                            onEnd: () => _end(s),
-                          );
-                        },
+                          },
+                        ),
                       ),
-                    ),
-            ),
-          ),
-          if (canCreate)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: AdvancePrimaryButton(
-                  key: const Key('advanceSeriesNew'),
-                  label: l10n.advanceSeriesNew,
-                  onPressed: () => context.push('/advance-booking'),
-                ),
               ),
             ),
-        ],
+            if (canCreate)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: AdvancePrimaryButton(
+                    key: const Key('advanceSeriesNew'),
+                    label: l10n.advanceSeriesNew,
+                    onPressed: () => context.push('/advance-booking'),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

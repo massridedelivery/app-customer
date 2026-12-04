@@ -17,9 +17,23 @@ class ChosenPickupPointNotifier extends Notifier<ChosenPickupPoint?> {
   @override
   ChosenPickupPoint? build() => null;
 
-  void set(ChosenPickupPoint point) => state = point;
+  // The last pickup the venue check found outside every venue (or couldn't
+  // tell): booking from it needs no second check, so the book tap is instant.
+  LatLng? _checkedOutside;
 
-  void clear() => state = null;
+  void set(ChosenPickupPoint point) {
+    _checkedOutside = null;
+    state = point;
+  }
+
+  void clear() {
+    _checkedOutside = null;
+    state = null;
+  }
+
+  void markOutside(LatLng pickup) => _checkedOutside = pickup;
+
+  bool isKnownOutside(LatLng pickup) => _checkedOutside == pickup;
 
   /// `pickup_point_id` for a booking from [pickup]; null when none was
   /// confirmed for it (a pickup outside any venue needs none).
@@ -40,6 +54,9 @@ enum PickupPointStep {
   cancelled,
 }
 
+/// How long the book tap waits for the venue check before booking anyway.
+const pinSnapTimeout = Duration(seconds: 6);
+
 /// The extra step for a pickup inside a venue (backend pin-snap): the pin
 /// moves to the venue's nearest pickup point, which the customer confirms
 /// or changes (design P5). Outside a venue, or signed out (pin-snap needs an
@@ -54,7 +71,10 @@ Future<PickupPointStep> ensurePickupPoint(
   final pickup = ref.read(homeControllerProvider).pickupLocation;
   if (pickup == null) return PickupPointStep.ok;
   final chosen = ref.read(chosenPickupPointProvider.notifier);
-  if (!force && chosen.idFor(pickup) != null) return PickupPointStep.ok;
+  if (!force &&
+      (chosen.idFor(pickup) != null || chosen.isKnownOutside(pickup))) {
+    return PickupPointStep.ok;
+  }
   if (!ref.read(authControllerProvider).isAuthenticated) {
     return PickupPointStep.ok;
   }
@@ -63,14 +83,17 @@ Future<PickupPointStep> ensurePickupPoint(
     snap = VenueSnap.fromJson(
       await ref
           .read(apiRepositoryProvider)
-          .pinSnap(lat: pickup.latitude, lng: pickup.longitude),
+          .pinSnap(lat: pickup.latitude, lng: pickup.longitude)
+          .timeout(pinSnapTimeout),
     );
   } catch (_) {
     // Can't tell: let the booking go; a 422 brings the customer back here.
+    chosen.markOutside(pickup);
     return PickupPointStep.ok;
   }
   if (!snap.inVenue || snap.points.isEmpty) {
     chosen.clear();
+    chosen.markOutside(pickup);
     return PickupPointStep.ok;
   }
   if (!context.mounted) return PickupPointStep.cancelled;

@@ -128,11 +128,7 @@ class BookingController extends _$BookingController {
   }
 
   /// The "ใช้คะแนน" switch: on = as many points as allowed, off = none.
-  Future<void> setUsePoints(
-    bool on,
-    LatLng pickup,
-    LatLng dropoff,
-  ) async {
+  Future<void> setUsePoints(bool on, LatLng pickup, LatLng dropoff) async {
     final current = state.value ?? const BookingState();
     state = AsyncValue.data(current.copyWith(usePoints: on));
     await estimateFare(pickup, dropoff, promoCode: current.appliedPromoCode);
@@ -268,8 +264,12 @@ class BookingController extends _$BookingController {
   }) async {
     var currentState = state.value ?? const BookingState();
     final estimatedAt = currentState.estimatedAt;
-    if (estimatedAt != null &&
-        DateTime.now().difference(estimatedAt) > staleAfter) {
+    // A failed estimate keeps the last price on screen (e.g. the one from
+    // before the pin moved to a venue's pickup point): price it again too.
+    final estimateFailed = state.hasError;
+    if (estimateFailed ||
+        (estimatedAt != null &&
+            DateTime.now().difference(estimatedAt) > staleAfter)) {
       final before = _selected(currentState)?.payable;
       await estimateFare(
         pickup,
@@ -277,7 +277,7 @@ class BookingController extends _$BookingController {
         promoCode: currentState.appliedPromoCode,
       );
       final refreshed = state.value;
-      if (refreshed == null) return DispatchOutcome.failed;
+      if (refreshed == null || state.hasError) return DispatchOutcome.failed;
       if (_selected(refreshed)?.payable != before) {
         return DispatchOutcome.priceChanged;
       }
@@ -315,8 +315,7 @@ class BookingController extends _$BookingController {
         isLoading: false,
         activeJobId: booking!.id,
         error: null,
-        promoDroppedOnBooking:
-            code != null && booking!.promo?.applied == false,
+        promoDroppedOnBooking: code != null && booking!.promo?.applied == false,
       );
     });
 

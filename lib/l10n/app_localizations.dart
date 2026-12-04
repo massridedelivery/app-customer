@@ -1262,6 +1262,12 @@ abstract class AppLocalizations {
   /// **'Support'**
   String get support;
 
+  /// No description provided for @rideNoVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles for this trip right now'**
+  String get rideNoVehicles;
+
   /// No description provided for @calculatingPrice.
   ///
   /// In en, this message translates to:

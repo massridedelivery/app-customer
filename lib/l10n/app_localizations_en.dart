@@ -606,6 +606,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get support => 'Support';
 
   @override
+  String get rideNoVehicles => 'No vehicles for this trip right now';
+
+  @override
   String get calculatingPrice => 'Calculating price...';
 
   @override

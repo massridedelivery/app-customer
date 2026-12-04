@@ -32,4 +32,15 @@ abstract class ActiveOrderItem with _$ActiveOrderItem {
   /// days away, not something in progress — no banner, no live screen.
   bool get isUpcomingBooking => scheduledAt.isNotEmpty && !hasDriver;
 
+  /// Already over, though the backend still lists it: a food order no driver
+  /// took in time ends as FAILED_DISPATCH and stays in /active, which left
+  /// the banner up for good.
+  bool get isOver => const {
+    'FAILED_DISPATCH',
+    'FAILED_DELIVERY',
+    'CANCELLED',
+    'RESTAURANT_REJECTED',
+    'COMPLETED',
+    'DELIVERED',
+  }.contains(status.toUpperCase());
 }

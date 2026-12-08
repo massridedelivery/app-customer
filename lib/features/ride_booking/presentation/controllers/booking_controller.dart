@@ -51,6 +51,12 @@ class BookingController extends _$BookingController {
         .toList();
   }
 
+  // The pickup the price on screen was worked out for. When the pickup has
+  // moved since (to a venue's pickup point, say) and that re-price failed,
+  // the old price is still shown — even after the customer taps a vehicle,
+  // which clears the error — so booking prices again first.
+  LatLng? _pricedFrom;
+
   Future<void> estimateFare(
     LatLng pickup,
     LatLng dropoff, {
@@ -92,6 +98,7 @@ class BookingController extends _$BookingController {
       );
     });
     state = next;
+    if (next.hasValue && !next.hasError) _pricedFrom = pickup;
 
     // Points that can't be used fail the estimate (the error is shown from
     // the AsyncError): drop points when they're switched off / need a login,
@@ -266,7 +273,8 @@ class BookingController extends _$BookingController {
     final estimatedAt = currentState.estimatedAt;
     // A failed estimate keeps the last price on screen (e.g. the one from
     // before the pin moved to a venue's pickup point): price it again too.
-    final estimateFailed = state.hasError;
+    final estimateFailed =
+        state.hasError || (_pricedFrom != null && _pricedFrom != pickup);
     if (estimateFailed ||
         (estimatedAt != null &&
             DateTime.now().difference(estimatedAt) > staleAfter)) {

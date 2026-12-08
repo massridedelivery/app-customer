@@ -482,8 +482,13 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
 
     // Listen for errors and show SnackBar (error is shown without replacing UI)
     ref.listen(bookingControllerProvider, (previous, next) {
-      // The out-of-area notice is shown in the sheet itself.
-      if (next is AsyncError && !isServiceAreaError(next.error)) {
+      // The out-of-area notice is shown in the sheet itself, and a pickup
+      // point refusal on the pickup point page (where a red bar would cover
+      // its confirm button).
+      final error = next.error;
+      final pointRefusal =
+          error is ApiError && isPickupPointRefusal(error.code);
+      if (next is AsyncError && !isServiceAreaError(error) && !pointRefusal) {
         final messenger = ScaffoldMessenger.of(context);
         messenger.hideCurrentSnackBar();
         messenger.showSnackBar(

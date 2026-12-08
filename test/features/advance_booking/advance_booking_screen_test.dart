@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:customer_app/core/data/api_repository.dart';
 import 'package:customer_app/core/managers/providers.dart';
@@ -15,6 +15,7 @@ import 'package:customer_app/features/home/presentation/states/home_state.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -186,6 +187,22 @@ Future<void> _takeOfferedTime(WidgetTester tester) async {
 }
 
 void main() {
+  // The pickup point page shows a map, a platform view with no engine here:
+  // its creation never answers, so no native map calls come up.
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          SystemChannels.platform_views,
+          (call) => call.method == 'create'
+              ? Completer<Object?>().future
+              : Future<Object?>.value(),
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform_views, null);
+  });
+
   testWidgets('route set: the time sheet opens, then the vehicles with '
       'locked prices, and next goes on to confirm', (tester) async {
     final h = await _pump(

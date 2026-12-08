@@ -2689,6 +2689,18 @@ abstract class AppLocalizations {
   /// **'Cancel ride?'**
   String get liveCancelRideQuestion;
 
+  /// No description provided for @liveCancelSearchQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop looking for a driver?'**
+  String get liveCancelSearchQuestion;
+
+  /// No description provided for @liveCancelSearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No driver has taken your ride yet, so cancelling now is free.'**
+  String get liveCancelSearchBody;
+
   /// No description provided for @liveNo.
   ///
   /// In en, this message translates to:

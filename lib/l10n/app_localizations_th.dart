@@ -1412,6 +1412,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get liveCancelRideQuestion => 'ยกเลิกการเดินทาง?';
 
   @override
+  String get liveCancelSearchQuestion => 'ยกเลิกการค้นหาคนขับ?';
+
+  @override
+  String get liveCancelSearchBody =>
+      'ยังไม่มีคนขับรับงาน ยกเลิกตอนนี้ไม่มีค่าใช้จ่าย';
+
+  @override
   String get liveNo => 'ไม่';
 
   @override

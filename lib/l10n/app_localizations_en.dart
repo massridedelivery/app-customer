@@ -1435,6 +1435,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveCancelRideQuestion => 'Cancel ride?';
 
   @override
+  String get liveCancelSearchQuestion => 'Stop looking for a driver?';
+
+  @override
+  String get liveCancelSearchBody =>
+      'No driver has taken your ride yet, so cancelling now is free.';
+
+  @override
   String get liveNo => 'No';
 
   @override

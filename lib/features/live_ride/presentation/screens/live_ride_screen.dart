@@ -163,7 +163,10 @@ class _LiveRideScreenState extends ConsumerState<LiveRideScreen> {
     _findingPromptOpen = false;
     if (!mounted) return;
     if (choice == 'change') {
-      await _cancelRide(ref.read(liveRideControllerProvider));
+      await _cancelRide(
+        ref.read(liveRideControllerProvider),
+        alreadyConfirmed: true,
+      );
     } else {
       // Keep searching — a rebuild restarts the timer via _manageFindingTimer.
       setState(() {});
@@ -552,10 +555,23 @@ class _LiveRideScreenState extends ConsumerState<LiveRideScreen> {
     );
   }
 
-  Future<void> _cancelRide(dynamic liveState) async {
+  /// [alreadyConfirmed]: the customer already chose to cancel in another
+  /// dialog (the no-driver prompt), so a search is cancelled without asking
+  /// again.
+  Future<void> _cancelRide(
+    dynamic liveState, {
+    bool alreadyConfirmed = false,
+  }) async {
+    // Still searching: free, but one tap must not end it by mistake.
+    final before = ref.read(liveRideControllerProvider);
+    if (!alreadyConfirmed && !(before.driverId?.isNotEmpty ?? false)) {
+      final confirmed = await confirmCancelSearch(context);
+      if (!confirmed || !mounted) return;
+    }
     // Cancelling after a driver has accepted may incur a cancellation fee. Show
     // the real amount from the backend (estimated_cancel_fee, SCRUM-65) rather
-    // than a vague warning.
+    // than a vague warning. Read again: a driver may have taken the job while
+    // the dialog above was open, and then the fee prompt applies.
     final st = ref.read(liveRideControllerProvider);
     var ask = st.driverId?.isNotEmpty ?? false;
     // The fee shown is the fee sent (expected_fee, backend v1.6.26): when it
@@ -1775,4 +1791,34 @@ class _QueuedDriverCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Asks before cancelling a ride that is still looking for a driver. Free,
+/// but one tap on "ยกเลิก ค้นหางาน" used to end the search at once. True
+/// only when the customer confirms; "keep searching" or a tap outside is no.
+Future<bool> confirmCancelSearch(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.liveCancelSearchQuestion),
+      content: Text(l10n.liveCancelSearchBody),
+      actions: [
+        TextButton(
+          key: const Key('cancelSearchKeep'),
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.liveKeepSearching),
+        ),
+        TextButton(
+          key: const Key('cancelSearchConfirm'),
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(
+            l10n.liveConfirmCancel,
+            style: const TextStyle(color: AppColors.error),
+          ),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }

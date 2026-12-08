@@ -1041,6 +1041,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msgrExpressFee => 'Express fee';
 
   @override
+  String msgrModeFee(String mode) {
+    return 'Service fee ($mode)';
+  }
+
+  @override
   String get msgrDiscount => 'Discount';
 
   @override

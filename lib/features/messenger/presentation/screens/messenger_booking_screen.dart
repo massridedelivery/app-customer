@@ -1381,10 +1381,18 @@ class _MessengerBookingScreenState
               ),
             ),
           ),
+        // `express_surcharge` is the selected mode's own fee: "ค่าส่งด่วน"
+        // only for INSTANT; any other mode is named, e.g. "ค่าบริการ (ภายใน
+        // 2 ชั่วโมง)".
         if (level.expressSurcharge > 0)
           _priceRow(
-            _l10n.msgrExpressFee,
+            level.deliveryType == kDeliveryInstant
+                ? _l10n.msgrExpressFee
+                : _l10n.msgrModeFee(
+                    level.label.isNotEmpty ? level.label : level.deliveryType,
+                  ),
             '฿${fmtBaht(level.expressSurcharge)}',
+            key: const Key('msgrModeFeeLine'),
           ),
         if (level.discount > 0)
           _priceRow(

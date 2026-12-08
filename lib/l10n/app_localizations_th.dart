@@ -1036,6 +1036,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get msgrExpressFee => 'ค่าส่งด่วน';
 
   @override
+  String msgrModeFee(String mode) {
+    return 'ค่าบริการ ($mode)';
+  }
+
+  @override
   String get msgrDiscount => 'ส่วนลด';
 
   @override

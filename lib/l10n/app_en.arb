@@ -375,6 +375,8 @@
   "msgrSizeFeeIncluded": "Includes ฿{amount} for size",
   "@msgrSizeFeeIncluded": {"placeholders": {"amount": {"type": "String"}}},
   "msgrExpressFee": "Express fee",
+  "msgrModeFee": "Service fee ({mode})",
+  "@msgrModeFee": {"placeholders": {"mode": {"type": "String"}}},
   "msgrDiscount": "Discount",
   "msgrExtraFee": "Additional fee",
   "msgrCallMessengerPrice": "Book messenger • ฿{amount}",

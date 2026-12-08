@@ -95,6 +95,31 @@ Future<void> _show(WidgetTester tester, Finder finder) async {
   await tester.pump();
 }
 
+/// Prod v1.6.28, 10 km, size S: INSTANT ฿100 + ฿30, TWO_HOUR ฿100 + ฿10.
+MessengerEstimate _modes() => MessengerEstimate.fromJson({
+  'distance_km': 10,
+  'base_fare': 100,
+  'total_fare': 130,
+  'service_levels': [
+    {
+      'delivery_type': 'INSTANT',
+      'label': 'ส่งด่วน',
+      'base_fare': 100,
+      'express_surcharge': 30,
+      'total_fare': 130,
+      'amount_to_pay': 130,
+    },
+    {
+      'delivery_type': 'TWO_HOUR',
+      'label': 'ภายใน 2 ชั่วโมง',
+      'base_fare': 100,
+      'express_surcharge': 10,
+      'total_fare': 110,
+      'amount_to_pay': 110,
+    },
+  ],
+});
+
 void main() {
   testWidgets('a total with satang shows as sent, not rounded to ฿68', (
     tester,
@@ -117,5 +142,42 @@ void main() {
     // No "ค่าธรรมเนียมขนาด ฿15" row adding it on top of ฿74.
     expect(find.text('ค่าธรรมเนียมขนาด'), findsNothing);
     expect(find.text('฿15'), findsNothing);
+  });
+
+  testWidgets('INSTANT names its fee "ค่าส่งด่วน"', (tester) async {
+    await _pump(tester, MessengerBookingState(estimate: _modes()));
+    final line = find.byKey(const Key('msgrModeFeeLine'));
+    await _show(tester, line);
+    expect(
+      find.descendant(of: line, matching: find.text('ค่าส่งด่วน')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: line, matching: find.text('฿30')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('TWO_HOUR names its fee by the mode, not "ค่าส่งด่วน"', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      MessengerBookingState(estimate: _modes(), deliveryType: 'TWO_HOUR'),
+    );
+    final line = find.byKey(const Key('msgrModeFeeLine'));
+    await _show(tester, line);
+    expect(
+      find.descendant(
+        of: line,
+        matching: find.text('ค่าบริการ (ภายใน 2 ชั่วโมง)'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: line, matching: find.text('฿10')),
+      findsOneWidget,
+    );
+    expect(find.text('ค่าส่งด่วน'), findsNothing);
   });
 }

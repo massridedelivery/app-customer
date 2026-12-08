@@ -353,6 +353,7 @@
   "msgrSizeFee": "ค่าธรรมเนียมขนาด",
   "msgrSizeFeeIncluded": "รวมค่าธรรมเนียมขนาด ฿{amount} แล้ว",
   "msgrExpressFee": "ค่าส่งด่วน",
+  "msgrModeFee": "ค่าบริการ ({mode})",
   "msgrDiscount": "ส่วนลด",
   "msgrExtraFee": "ค่าธรรมเนียมเพิ่มเติม",
   "msgrCallMessengerPrice": "เรียกเมสเซนเจอร์ • ฿{amount}",

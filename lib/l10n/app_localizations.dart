@@ -2023,6 +2023,12 @@ abstract class AppLocalizations {
   /// **'Express fee'**
   String get msgrExpressFee;
 
+  /// No description provided for @msgrModeFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Service fee ({mode})'**
+  String msgrModeFee(String mode);
+
   /// No description provided for @msgrDiscount.
   ///
   /// In en, this message translates to:

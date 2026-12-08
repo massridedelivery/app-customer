@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:customer_app/core/error/food_delivery_exception.dart';
 import 'package:customer_app/core/services/socket_service.dart';
 import 'package:customer_app/features/food_order/data/repositories/food_order_repository_impl.dart';
@@ -60,16 +61,11 @@ class LiveFoodTrackingController extends _$LiveFoodTrackingController {
     });
   }
 
-  bool _isTerminalStatus(String status) {
-    final s = status.toUpperCase();
-    return s == 'CANCELLED' ||
-        s == 'RESTAURANT_REJECTED' ||
-        // No driver took it in 30 minutes: the backend ends it with an
-        // `order_cancelled` frame and a push (promo uses and points returned).
-        s == 'FAILED_DISPATCH' ||
-        s == 'COMPLETED' ||
-        s == 'DELIVERED';
-  }
+  /// The order is over: delivered, or ended without being (cancelled, refused,
+  /// no driver in 30 minutes, a failed delivery). The same statuses history
+  /// shows as completed or cancelled, so the two never disagree.
+  bool _isTerminalStatus(String status) =>
+      isCompletedOrderStatus(status) || isCancelledOrderStatus(status);
 
   void startTracking(String orderId) {
     // Another order than the one held (an old notification, say): start

@@ -13,6 +13,8 @@ void main() {
       'FAILED',
       'RESTAURANT_REJECTED',
       'FAILED_DISPATCH',
+      'FAILED_DELIVERY',
+      'failed_delivery',
     ]) {
       expect(isCancelledOrderStatus(s), isTrue, reason: s);
       expect(isCompletedOrderStatus(s), isFalse, reason: s);

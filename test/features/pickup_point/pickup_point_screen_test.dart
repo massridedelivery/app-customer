@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:customer_app/features/pickup_point/pickup_point_screen.dart';
 import 'package:customer_app/features/pickup_point/venue_pickup.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -80,6 +82,22 @@ String _text(WidgetTester tester, Key key) {
 }
 
 void main() {
+  // The pickup point page shows a map, a platform view with no engine here:
+  // its creation never answers, so no native map calls come up.
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          SystemChannels.platform_views,
+          (call) => call.method == 'create'
+              ? Completer<Object?>().future
+              : Future<Object?>.value(),
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform_views, null);
+  });
+
   testWidgets('starts on the nearest point and confirms it', (tester) async {
     final results = await _open(tester);
 

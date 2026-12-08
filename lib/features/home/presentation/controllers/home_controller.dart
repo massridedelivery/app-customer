@@ -139,12 +139,17 @@ class HomeController extends _$HomeController {
 
   static const _kSystemDialogMinDuration = Duration(milliseconds: 700);
 
+  // Fire-and-forget from build(): the provider can be disposed while any of
+  // these platform calls is pending, so every await is followed by a
+  // `ref.mounted` check before touching `state`.
   Future<void> _initLocation() async {
     try {
       var serviceEnabled = await _location.serviceEnabled();
+      if (!ref.mounted) return;
       if (!serviceEnabled) {
         final asked = DateTime.now();
         serviceEnabled = await _location.requestService();
+        if (!ref.mounted) return;
         _noteSystemPrompt(asked);
         if (!serviceEnabled) {
           state = state.copyWith(locationAccess: LocationAccess.serviceDisabled);
@@ -153,9 +158,11 @@ class HomeController extends _$HomeController {
       }
 
       var permission = await _location.hasPermission();
+      if (!ref.mounted) return;
       if (permission == PermissionStatus.denied) {
         final asked = DateTime.now();
         permission = await _location.requestPermission();
+        if (!ref.mounted) return;
         _noteSystemPrompt(asked);
       }
       if (permission == PermissionStatus.deniedForever) {
@@ -171,6 +178,7 @@ class HomeController extends _$HomeController {
 
       // 1. Get Coordinates (Fastest)
       final locationData = await _location.getLocation();
+      if (!ref.mounted) return;
       final latLng = LatLng(locationData.latitude!, locationData.longitude!);
 
       // Update position immediately so marker appears
@@ -190,6 +198,7 @@ class HomeController extends _$HomeController {
       try {
         List<geocoding.Placemark> placemarks = await geocoding
             .placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+        if (!ref.mounted) return;
         if (placemarks.isNotEmpty) {
           final p = placemarks.first;
           final address = '${p.name}, ${p.locality}';
@@ -205,6 +214,7 @@ class HomeController extends _$HomeController {
       }
     } catch (e) {
       debugPrint('Error initializing location: $e');
+      if (!ref.mounted) return;
       state = state.copyWith(locationAccess: LocationAccess.unavailable);
     }
   }

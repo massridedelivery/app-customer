@@ -279,11 +279,14 @@ bool isCompletedOrderStatus(String status) =>
     const {'COMPLETED', 'SUCCESS', 'DELIVERED'}.contains(status.toUpperCase());
 
 /// An order that ended without being fulfilled, shown as cancelled: a cancel,
-/// the restaurant refusing it, or no driver taking it in time
-/// (FAILED_DISPATCH, which the backend cancels after 30 minutes).
+/// the restaurant refusing it, no driver taking it in time (FAILED_DISPATCH,
+/// which the backend cancels after 30 minutes), or a delivery that failed
+/// (FAILED_DELIVERY). Backend v1.6.28 files both FAILED_* under the history's
+/// CANCELED tab and leaves them out of /api/customer/active.
 bool isCancelledOrderStatus(String status) => const {
   'CANCELLED',
   'FAILED',
   'RESTAURANT_REJECTED',
   'FAILED_DISPATCH',
+  'FAILED_DELIVERY',
 }.contains(status.toUpperCase());

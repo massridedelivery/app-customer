@@ -1,4 +1,5 @@
 import 'package:customer_app/l10n/app_localizations.dart';
+import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:customer_app/core/utils/app_dates.dart';
 import 'dart:async';
 import 'package:customer_app/core/constants/app_colors.dart';
@@ -50,10 +51,9 @@ class _LiveFoodTrackingScreenState
     );
 
     final noDriver = orderStatus == 'FAILED_DISPATCH';
-    final isCancelled =
-        orderStatus == 'CANCELLED' ||
-        orderStatus == 'RESTAURANT_REJECTED' ||
-        noDriver;
+    // Ended without being delivered (FAILED_DELIVERY included), as history
+    // shows it.
+    final isCancelled = isCancelledOrderStatus(orderStatus);
 
     if (isCancelled) {
       return Scaffold(

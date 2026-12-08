@@ -922,6 +922,8 @@
   "@promoMinSpend": {"placeholders": {"amount": {"type": "String"}}},
   "promoMaxDiscount": "Up to ฿{amount}",
   "@promoMaxDiscount": {"placeholders": {"amount": {"type": "String"}}},
+  "promoHeadlinePercentCap": "{value}% off (up to ฿{cap})",
+  "@promoHeadlinePercentCap": {"placeholders": {"value": {"type": "String"}, "cap": {"type": "String"}}},
   "promoStubOff": "Save",
   "promoHeadlinePercent": "{value}% off",
   "@promoHeadlinePercent": {"placeholders": {"value": {"type": "String"}}},

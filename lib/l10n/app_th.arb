@@ -851,6 +851,7 @@
   "promoViewDetails": "ดูรายละเอียด ›",
   "promoMinSpend": "ขั้นต่ำ ฿{amount}",
   "promoMaxDiscount": "สูงสุด ฿{amount}",
+  "promoHeadlinePercentCap": "ลด {value}% (สูงสุด ฿{cap})",
   "promoStubOff": "ลด",
   "promoHeadlinePercent": "ลด {value}%",
   "promoHeadlineBaht": "ลด ฿{value}",

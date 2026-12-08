@@ -2669,6 +2669,11 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String promoHeadlinePercentCap(String value, String cap) {
+    return 'ลด $value% (สูงสุด ฿$cap)';
+  }
+
+  @override
   String get promoStubOff => 'ลด';
 
   @override

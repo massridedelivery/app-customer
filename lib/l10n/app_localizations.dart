@@ -5011,6 +5011,12 @@ abstract class AppLocalizations {
   /// **'Up to ฿{amount}'**
   String promoMaxDiscount(String amount);
 
+  /// No description provided for @promoHeadlinePercentCap.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% off (up to ฿{cap})'**
+  String promoHeadlinePercentCap(String value, String cap);
+
   /// No description provided for @promoStubOff.
   ///
   /// In en, this message translates to:

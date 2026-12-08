@@ -257,7 +257,9 @@ class CouponCard extends StatelessWidget {
 
   bool get _browse => onApply == null && action == null;
 
-  /// "ลด 30% · สูงสุด ฿30" / "ลด ฿50" / "ส่งฟรี".
+  /// "ลด 30% (สูงสุด ฿30)" / "ลด ฿50" / "ส่งฟรี".
+  /// A cap only ever comes with a percentage (or free delivery) promo: the
+  /// data factories drop it for fixed ones.
   String _headline(AppLocalizations l10n) {
     final cap = data.maxDiscountText;
     if (data.freeShipping) {
@@ -274,7 +276,8 @@ class CouponCard extends StatelessWidget {
     final off = v.endsWith('%')
         ? l10n.promoHeadlinePercent(v.substring(0, v.length - 1))
         : l10n.promoHeadlineBaht(v.replaceFirst('฿', ''));
-    return cap == null ? off : '$off · ${l10n.promoMaxDiscount(cap)}';
+    if (cap == null || !v.endsWith('%')) return off;
+    return l10n.promoHeadlinePercentCap(v.substring(0, v.length - 1), cap);
   }
 
   @override
@@ -295,9 +298,14 @@ class CouponCard extends StatelessWidget {
         ? Colors.grey.shade500
         : (free ? kFreeDeliveryLinkColor : scope.linkColor);
     final codeLine = data.code.isNotEmpty ? data.code : (title ?? headline);
-    final secondLine = data.code.isNotEmpty && title != null && title.isNotEmpty
-        ? title
-        : headline;
+    final showsTitle =
+        data.code.isNotEmpty && title != null && title.isNotEmpty;
+    final secondLine = showsTitle ? title : headline;
+    // The admin's title ("ลด 40% โปรใช้ต่อสุดคุ้ม") replaces the headline, and
+    // with it the cap: put the cap on the conditions line instead.
+    final capText = showsTitle && data.maxDiscountText != null
+        ? l10n.promoMaxDiscount(data.maxDiscountText!)
+        : null;
 
     final Widget trailing =
         action ??
@@ -365,6 +373,11 @@ class CouponCard extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
+                if (capText != null)
+                  TextSpan(
+                    text: '$capText · ',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 TextSpan(text: minText),
                 if (left != null && isEnabled) ...[
                   const TextSpan(text: ' · '),

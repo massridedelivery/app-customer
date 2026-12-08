@@ -180,4 +180,30 @@ void main() {
     );
     expect(find.text('ค่าส่งด่วน'), findsNothing);
   });
+
+  testWidgets('a capped percentage promo shows the backend discount (฿20), '
+      'not fare × percent (฿52)', (tester) async {
+    // Production, AGAIN (40%, max_discount 20) on a ฿130 INSTANT fare.
+    final estimate = MessengerEstimate.fromJson({
+      'distance_km': 10,
+      'base_fare': 100,
+      'discount': 20,
+      'total_fare': 110,
+      'service_levels': [
+        {
+          'delivery_type': 'INSTANT',
+          'base_fare': 100,
+          'express_surcharge': 30,
+          'discount': 20,
+          'total_fare': 110,
+          'amount_to_pay': 110,
+        },
+      ],
+    });
+    await _pump(tester, MessengerBookingState(estimate: estimate));
+    await _show(tester, find.text('-฿20'));
+    expect(find.text('-฿20'), findsOneWidget);
+    expect(find.textContaining('52'), findsNothing);
+    expect(find.textContaining('฿110'), findsWidgets);
+  });
 }

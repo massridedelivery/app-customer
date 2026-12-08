@@ -457,7 +457,7 @@ class _MessengerTrackingScreenState
                   Expanded(
                     child: Text(
                       _l10n.msgrScanDriverQr(
-                        order.amountDue.toStringAsFixed(0),
+                        fmtBaht(order.amountDue),
                       ),
                       style: AppTypography.heading6.copyWith(
                         color: AppColors.foundationGreen700,
@@ -1036,7 +1036,7 @@ class _MessengerTrackingScreenState
               ),
               if (order.isCod)
                 _chip(
-                  _l10n.msgrCodAmountChip(order.codAmount.toStringAsFixed(0)),
+                  _l10n.msgrCodAmountChip(fmtBaht(order.codAmount)),
                   color: AppColors.foundationOrange800,
                   background: AppColors.foundationOrange100,
                 ),
@@ -1072,13 +1072,13 @@ class _MessengerTrackingScreenState
         children: [
           _fareRow(
             _l10n.msgrDeliveryFeeDistance(order.distanceKm.toStringAsFixed(1)),
-            '฿${order.fare.toStringAsFixed(0)}',
+            '฿${fmtBaht(order.fare)}',
           ),
           if (order.discount > 0) ...[
             const SizedBox(height: 4),
             _fareRow(
               _l10n.msgrDiscount,
-              '-฿${order.discount.toStringAsFixed(0)}',
+              '-฿${fmtBaht(order.discount)}',
               valueColor: AppColors.foundationGreen500,
             ),
           ],
@@ -1103,7 +1103,7 @@ class _MessengerTrackingScreenState
               Text(
                 // The delivery fee — shown even for recipient-pays, where the
                 // sender's amount_due is 0 (fee collected at the door).
-                '฿${order.deliveryFee.toStringAsFixed(0)}',
+                '฿${fmtBaht(order.deliveryFee)}',
                 style: AppTypography.heading4.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
@@ -1117,7 +1117,7 @@ class _MessengerTrackingScreenState
             const SizedBox(height: 4),
             _fareRow(
               _l10n.msgrGoodsCod,
-              '฿${order.codAmount.toStringAsFixed(0)}',
+              '฿${fmtBaht(order.codAmount)}',
             ),
           ],
           // Who pays the fee + where the driver collects (dev14).

@@ -1028,6 +1028,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get msgrSizeFee => 'ค่าธรรมเนียมขนาด';
 
   @override
+  String msgrSizeFeeIncluded(String amount) {
+    return 'รวมค่าธรรมเนียมขนาด ฿$amount แล้ว';
+  }
+
+  @override
   String get msgrExpressFee => 'ค่าส่งด่วน';
 
   @override

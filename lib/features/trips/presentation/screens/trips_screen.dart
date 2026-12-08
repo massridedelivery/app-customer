@@ -1,4 +1,5 @@
 import 'package:customer_app/core/utils/app_dates.dart';
+import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/core/constants/app_assets.dart';
 import 'package:customer_app/core/utils/error_text.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
@@ -503,7 +504,7 @@ class _OrderListItem extends ConsumerWidget {
               Text(
                 // A ride's list total from the backend is its bare fare; show
                 // what the rider paid instead, as on the trip detail.
-                '฿${(order.rideDetails?.payable ?? order.totalAmount).toStringAsFixed(0)}',
+                '฿${fmtBaht(order.rideDetails?.payable ?? order.totalAmount)}',
                 style: AppTypography.body3.copyWith(
                   fontWeight: isCancelled ? FontWeight.normal : FontWeight.bold,
                   color: isCancelled
@@ -744,7 +745,7 @@ class _MessengerOrderListItem extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '฿${order.listPrice.toStringAsFixed(0)}',
+                '฿${fmtBaht(order.listPrice)}',
                 style: AppTypography.body3.copyWith(
                   fontWeight: order.isCancelled
                       ? FontWeight.normal

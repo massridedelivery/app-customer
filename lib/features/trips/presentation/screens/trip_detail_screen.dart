@@ -612,7 +612,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         ),
                       ),
                       Text(
-                        '฿${item.subtotal.toStringAsFixed(0)}',
+                        '฿${fmtBaht(item.subtotal)}',
                         style: AppTypography.body3.copyWith(
                           color: AppColors.semanticGrayNeutralFgHigh,
                           fontWeight: FontWeight.bold,
@@ -627,7 +627,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: item.selectedModifiers.map((mod) {
                           return Text(
-                            '+ ${mod.name} (+฿${mod.price.toStringAsFixed(0)})',
+                            '+ ${mod.name} (+฿${fmtBaht(mod.price)})',
                             style: AppTypography.caption5.copyWith(
                               color: AppColors.semanticGrayNeutralFgMidOnWhite,
                             ),
@@ -733,7 +733,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 ),
               ),
               Text(
-                '฿${total.toStringAsFixed(0)}',
+                '฿${fmtBaht(total)}',
                 style: AppTypography.heading3.copyWith(
                   fontWeight: FontWeight.w900,
                   color: AppColors.semanticGrayNeutralFgHigh,
@@ -751,8 +751,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   Widget _buildPaymentBreakdownRow(String label, double amount) {
     final isNegative = amount < 0;
     final amountText = isNegative
-        ? '-฿${(-amount).toStringAsFixed(0)}'
-        : '฿${amount.toStringAsFixed(0)}';
+        ? '-฿${fmtBaht(-amount)}'
+        : '฿${fmtBaht(amount)}';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

@@ -1033,6 +1033,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msgrSizeFee => 'Size fee';
 
   @override
+  String msgrSizeFeeIncluded(String amount) {
+    return 'Includes ฿$amount for size';
+  }
+
+  @override
   String get msgrExpressFee => 'Express fee';
 
   @override

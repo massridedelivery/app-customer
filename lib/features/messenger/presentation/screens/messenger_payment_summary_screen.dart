@@ -1,4 +1,5 @@
 import 'package:customer_app/core/constants/app_colors.dart';
+import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/core/widgets/route_stops.dart';
@@ -138,13 +139,13 @@ class MessengerPaymentSummaryScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                       _amountRow(
                         l10n.msgrDeliveryFeeDistance(order.distanceKm.toStringAsFixed(1)),
-                        '฿${order.fare.toStringAsFixed(0)}',
+                        '฿${fmtBaht(order.fare)}',
                       ),
                       if (order.discount > 0) ...[
                         const SizedBox(height: 12),
                         _amountRow(
                           l10n.msgrDiscount,
-                          '-฿${order.discount.toStringAsFixed(0)}',
+                          '-฿${fmtBaht(order.discount)}',
                           valueColor: AppColors.primary,
                         ),
                       ],
@@ -152,7 +153,7 @@ class MessengerPaymentSummaryScreen extends ConsumerWidget {
                         const SizedBox(height: 12),
                         _amountRow(
                           l10n.msgrCodWithTag,
-                          '฿${order.codAmount.toStringAsFixed(0)}',
+                          '฿${fmtBaht(order.codAmount)}',
                         ),
                       ],
                       const Padding(
@@ -178,7 +179,7 @@ class MessengerPaymentSummaryScreen extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            '฿${order.deliveryFee.toStringAsFixed(0)}',
+                            '฿${fmtBaht(order.deliveryFee)}',
                             style: AppTypography.heading4.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.bold,

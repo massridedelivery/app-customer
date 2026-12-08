@@ -372,6 +372,8 @@
   "msgrTotal": "Total",
   "msgrDeliveryFee": "Delivery fee",
   "msgrSizeFee": "Size fee",
+  "msgrSizeFeeIncluded": "Includes ฿{amount} for size",
+  "@msgrSizeFeeIncluded": {"placeholders": {"amount": {"type": "String"}}},
   "msgrExpressFee": "Express fee",
   "msgrDiscount": "Discount",
   "msgrExtraFee": "Additional fee",

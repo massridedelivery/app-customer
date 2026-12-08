@@ -2011,6 +2011,12 @@ abstract class AppLocalizations {
   /// **'Size fee'**
   String get msgrSizeFee;
 
+  /// No description provided for @msgrSizeFeeIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes ฿{amount} for size'**
+  String msgrSizeFeeIncluded(String amount);
+
   /// No description provided for @msgrExpressFee.
   ///
   /// In en, this message translates to:

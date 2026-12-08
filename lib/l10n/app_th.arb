@@ -351,6 +351,7 @@
   "msgrTotal": "ยอดชำระ",
   "msgrDeliveryFee": "ค่าส่ง",
   "msgrSizeFee": "ค่าธรรมเนียมขนาด",
+  "msgrSizeFeeIncluded": "รวมค่าธรรมเนียมขนาด ฿{amount} แล้ว",
   "msgrExpressFee": "ค่าส่งด่วน",
   "msgrDiscount": "ส่วนลด",
   "msgrExtraFee": "ค่าธรรมเนียมเพิ่มเติม",

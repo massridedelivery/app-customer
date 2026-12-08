@@ -470,7 +470,7 @@ class _MessengerBookingScreenState
                   title: title,
                   subtitle: subtitle.isEmpty ? null : subtitle,
                   trailing: Text(
-                    '฿${level.totalFare.toStringAsFixed(0)}',
+                    '฿${fmtBaht(level.totalFare)}',
                     style: AppTypography.caption4.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
@@ -1329,7 +1329,7 @@ class _MessengerBookingScreenState
                 ),
               ),
               Text(
-                '฿${bookingState.displayTotalFare.toStringAsFixed(0)}',
+                '฿${fmtBaht(bookingState.displayTotalFare)}',
                 style: AppTypography.heading4.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
@@ -1342,10 +1342,6 @@ class _MessengerBookingScreenState
     );
   }
 
-  /// Fare line items for the selected delivery mode. The per-mode entry in
-  /// `service_levels[]` splits the size and express surcharges; the top-level
-  /// `surcharge` lumps them together (and only for INSTANT), so it must not be
-  /// labelled as the size fee.
   /// "ใช้ N คะแนน −฿X" while the points go on this booking.
   Widget? _pointsLine(MessengerBookingState bookingState) {
     final quote = bookingState.pointsQuote;
@@ -1358,6 +1354,11 @@ class _MessengerBookingScreenState
     );
   }
 
+  /// Fare line items for the selected delivery mode, adding up as the backend
+  /// does: `base_fare + express_surcharge − discount = total_fare`.
+  /// `size_surcharge` is already inside `base_fare`, so it is a note under the
+  /// delivery fee, never a line of its own. The top-level `surcharge` is size +
+  /// express, so it is never added to `base_fare` either.
   List<Widget> _fareLines(
     MessengerBookingState bookingState,
     MessengerEstimate estimate,
@@ -1367,42 +1368,44 @@ class _MessengerBookingScreenState
       return [
         _priceRow(
           _l10n.msgrDeliveryFee,
-          '฿${level.baseFare.toStringAsFixed(0)}',
+          '฿${fmtBaht(level.baseFare)}',
         ),
         if (level.sizeSurcharge > 0)
-          _priceRow(
-            _l10n.msgrSizeFee,
-            '฿${level.sizeSurcharge.toStringAsFixed(0)}',
+          Padding(
+            key: const Key('msgrSizeFeeIncluded'),
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(
+              _l10n.msgrSizeFeeIncluded(fmtBaht(level.sizeSurcharge)),
+              style: AppTypography.caption4.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
         if (level.expressSurcharge > 0)
           _priceRow(
             _l10n.msgrExpressFee,
-            '฿${level.expressSurcharge.toStringAsFixed(0)}',
+            '฿${fmtBaht(level.expressSurcharge)}',
           ),
         if (level.discount > 0)
           _priceRow(
             _l10n.msgrDiscount,
-            '-฿${level.discount.toStringAsFixed(0)}',
+            '-฿${fmtBaht(level.discount)}',
             valueColor: AppColors.foundationGreen500,
           ),
         ?_pointsLine(bookingState),
       ];
     }
-    // No per-mode pricing from BE: show the top-level lines as they are.
+    // No per-mode pricing from BE (an old backend): the top-level `surcharge`
+    // overlaps `base_fare`, so only the delivery fee and the discount show.
     return [
       _priceRow(
         _l10n.msgrDeliveryFee,
-        '฿${estimate.baseFare.toStringAsFixed(0)}',
+        '฿${fmtBaht(estimate.baseFare)}',
       ),
-      if (estimate.surcharge > 0)
-        _priceRow(
-          _l10n.msgrExtraFee,
-          '฿${estimate.surcharge.toStringAsFixed(0)}',
-        ),
       if (estimate.discount > 0)
         _priceRow(
           _l10n.msgrDiscount,
-          '-฿${estimate.discount.toStringAsFixed(0)}',
+          '-฿${fmtBaht(estimate.discount)}',
           valueColor: AppColors.foundationGreen500,
         ),
       ?_pointsLine(bookingState),
@@ -1480,7 +1483,7 @@ class _MessengerBookingScreenState
               : Text(
                   estimate != null
                       ? _l10n.msgrCallMessengerPrice(
-                          bookingState.displayTotalFare.toStringAsFixed(0),
+                          fmtBaht(bookingState.displayTotalFare),
                         )
                       : _l10n.msgrCallMessenger,
                   style: AppTypography.heading5.copyWith(

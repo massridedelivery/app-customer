@@ -103,7 +103,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('All services'), findsOneWidget);
-    expect(find.text('20% off · Up to ฿100'), findsOneWidget);
+    expect(find.text('20% off (up to ฿100)'), findsOneWidget);
     expect(find.text('Min. ฿150'), findsOneWidget);
     expect(find.text('Use'), findsOneWidget);
     expect(find.textContaining('ลด'), findsNothing);

@@ -81,7 +81,7 @@ void main() {
       'valid_until': '2026-12-01T16:59:00Z',
     });
     expect(find.text('DIS30'), findsOneWidget);
-    expect(find.text('ลด 30% · สูงสุด ฿30'), findsOneWidget);
+    expect(find.text('ลด 30% (สูงสุด ฿30)'), findsOneWidget);
     final meta = tester.widget<Text>(find.byKey(const Key('couponMeta')));
     expect(meta.textSpan!.toPlainText(), 'ขั้นต่ำ ฿100 · เหลือ 3 วัน');
     expect(find.text('ใช้ถึง 1 ธ.ค. 2569'), findsOneWidget);
@@ -159,5 +159,61 @@ void main() {
     expect(PromoScope.food.stubColor, const Color(0xFFE2855A));
     expect(PromoScope.messenger.stubColor, const Color(0xFF2F6FD6));
     expect(kFreeDeliveryStubColor, const Color(0xFF13A08F));
+  });
+
+  group('max_discount (the cap set per promo in the admin panel)', () {
+    testWidgets('a titled percentage promo keeps its cap on the meta line', (
+      tester,
+    ) async {
+      // Production AGAIN: 40%, max_discount 20, no minimum.
+      await _pump(tester, {
+        'code': 'AGAIN',
+        'title': 'ลด 40% โปรใช้ต่อสุดคุ้ม',
+        'discount_type': 'percentage',
+        'discount_value': 40,
+        'max_discount': 20,
+        'min_spend': 0,
+        'applies_to': 'ALL',
+        'valid_until': '2026-12-31T16:59:00Z',
+      });
+      expect(find.text('ลด 40% โปรใช้ต่อสุดคุ้ม'), findsOneWidget);
+      final meta = tester.widget<Text>(find.byKey(const Key('couponMeta')));
+      expect(
+        meta.textSpan!.toPlainText(),
+        startsWith('สูงสุด ฿20 · ไม่มีขั้นต่ำ'),
+      );
+    });
+
+    testWidgets('a percentage promo with max_discount null shows no cap', (
+      tester,
+    ) async {
+      await _pump(tester, {
+        'code': 'P40',
+        'discount_type': 'percentage',
+        'discount_value': 40,
+        'max_discount': null,
+        'applies_to': 'ALL',
+        'valid_until': '2026-12-31T16:59:00Z',
+      });
+      expect(find.text('ลด 40%'), findsOneWidget);
+      expect(find.textContaining('สูงสุด'), findsNothing);
+      final meta = tester.widget<Text>(find.byKey(const Key('couponMeta')));
+      expect(meta.textSpan!.toPlainText(), isNot(contains('สูงสุด')));
+    });
+
+    testWidgets('a fixed promo never shows a cap', (tester) async {
+      await _pump(tester, {
+        'code': 'NEWMOVE',
+        'discount_type': 'fixed',
+        'discount_value': 20,
+        'max_discount': 20,
+        'applies_to': 'ALL',
+        'valid_until': '2026-12-31T16:59:00Z',
+      });
+      expect(find.text('ลด ฿20'), findsOneWidget);
+      expect(find.textContaining('สูงสุด'), findsNothing);
+      final meta = tester.widget<Text>(find.byKey(const Key('couponMeta')));
+      expect(meta.textSpan!.toPlainText(), isNot(contains('สูงสุด')));
+    });
   });
 }

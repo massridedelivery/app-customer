@@ -45,17 +45,29 @@ Color promoColorOf(Map<String, dynamic> promo) =>
 
 /// Headline shown large on the card, in the UI language: "ลด ฿100" /
 /// "ลด 20%" / "ส่งฟรี" (English: "฿100 off" / "20% off" / "Free Delivery").
+///
+/// A percentage promo with a `max_discount` (set per promo in the admin
+/// panel) shows its cap: "ลด 40% (สูงสุด ฿20)". [withCap] false leaves it off
+/// where space is tight (the service card badge). A fixed promo never shows
+/// a cap.
 String promoHeadlineOf(
   Map<String, dynamic> promo,
   AppLocalizations l10n, {
   String? fallback,
+  bool withCap = true,
 }) {
   if (_type(promo) == 'free_shipping') return l10n.freeDelivery;
   final raw = promo['discount_value'] ?? promo['discount'] ?? 0;
   final num value = raw is num ? raw : num.tryParse(raw.toString()) ?? 0;
   if (value <= 0) return fallback ?? l10n.promoHeadlineFallback;
   if (_type(promo) == 'percentage') {
-    return l10n.promoHeadlinePercent(value.toStringAsFixed(0));
+    final cap = withCap ? promoMaxDiscountOf(promo) : null;
+    return cap == null
+        ? l10n.promoHeadlinePercent(value.toStringAsFixed(0))
+        : l10n.promoHeadlinePercentCap(
+            value.toStringAsFixed(0),
+            cap.toStringAsFixed(0),
+          );
   }
   return l10n.promoHeadlineBaht(value.toStringAsFixed(0));
 }
@@ -127,6 +139,14 @@ bool promoAppliesToService(Map<String, dynamic> promo, String serviceKey) {
 ///
 /// [serviceKey] is 'ride' | 'food' | 'messenger'. The returned [text] carries a
 /// trailing `*` ("เงื่อนไขเป็นไปตามที่กำหนด"), matching the card style.
+/// A promo's `max_discount` when it has one (above 0), else null: the
+/// backend sends `null` for no cap.
+num? promoMaxDiscountOf(Map<String, dynamic> promo) {
+  final raw = promo['max_discount'];
+  final num? v = raw is num ? raw : num.tryParse('${raw ?? ''}');
+  return v != null && v > 0 ? v : null;
+}
+
 ({String text, Color color})? serviceBadgeOf(
   List<Map<String, dynamic>> promos,
   String serviceKey,
@@ -138,7 +158,10 @@ bool promoAppliesToService(Map<String, dynamic> promo, String serviceKey) {
   // Show the best offer: free shipping first, then the largest discount.
   matched.sort((a, b) => _discountValueOf(b).compareTo(_discountValueOf(a)));
   final best = matched.first;
-  return (text: '${promoHeadlineOf(best, l10n)}*', color: promoColorOf(best));
+  return (
+    text: '${promoHeadlineOf(best, l10n, withCap: false)}*',
+    color: promoColorOf(best),
+  );
 }
 
 /// Which service a promo can be used on, from the backend's `applies_to`

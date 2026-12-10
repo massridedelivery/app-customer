@@ -227,7 +227,8 @@ void main() {
     );
     expect(find.byKey(const Key('scheduledRideLiveBanner')), findsNothing);
     expect(find.text('สมชาย'), findsOneWidget);
-    expect(find.text('Toyota Altis สีขาว · กข 1234'), findsOneWidget);
+    expect(find.text('Toyota Altis สีขาว'), findsOneWidget);
+    expect(find.text('กข 1234'), findsOneWidget);
     expect(find.text('มีคนขับแล้ว'), findsOneWidget);
     expect(
       find.descendant(

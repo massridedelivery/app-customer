@@ -1,3 +1,5 @@
+import 'package:geocoding/geocoding.dart' as geocoding;
+
 /// Joins the parts of a reverse-geocoded place into one readable line.
 ///
 /// The platform geocoder repeats itself constantly: `name` is usually the house
@@ -26,6 +28,20 @@ String formatAddressParts(List<String?> parts) {
   }
 
   return kept.join(', ');
+}
+
+/// The one-line label for a reverse-geocoded spot — name, street, sub-locality,
+/// locality, without blanks or repeats — or null when nothing usable came
+/// back, so the caller shows its own fallback. Joining `name` and `locality`
+/// by hand left a dangling comma ("14,") whenever the locality was empty.
+String? placemarkLabel(geocoding.Placemark p) {
+  final label = formatAddressParts([
+    p.name,
+    p.street,
+    p.subLocality,
+    p.locality,
+  ]);
+  return label.isEmpty ? null : label;
 }
 
 bool _opensWith(String longer, String shorter) =>

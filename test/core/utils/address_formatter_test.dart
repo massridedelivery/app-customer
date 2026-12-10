@@ -1,5 +1,6 @@
 import 'package:customer_app/core/utils/address_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart' as geocoding;
 
 void main() {
   test('drops a house number the street already opens with', () {
@@ -47,6 +48,38 @@ void main() {
       formatAddressParts(['soi ari', 'Soi Ari 4', 'Phaya Thai']),
       'Soi Ari 4, Phaya Thai',
     );
+  });
+
+  group('placemarkLabel', () {
+    test('no locality: no dangling comma ("14," on the home header)', () {
+      expect(
+        placemarkLabel(geocoding.Placemark(name: '14', locality: '')),
+        '14',
+      );
+    });
+
+    test('a house number the street opens with folds into the street', () {
+      expect(
+        placemarkLabel(
+          geocoding.Placemark(
+            name: '14',
+            street: '14 ถนนรัตนาธิเบศร์',
+            subLocality: 'บางกระสอ',
+            locality: '',
+          ),
+        ),
+        '14 ถนนรัตนาธิเบศร์, บางกระสอ',
+      );
+    });
+
+    test('nothing usable: null, so the caller shows its own label', () {
+      expect(
+        placemarkLabel(
+          geocoding.Placemark(name: 'Unnamed Road', locality: ' '),
+        ),
+        isNull,
+      );
+    });
   });
 
   group('placeLabel', () {

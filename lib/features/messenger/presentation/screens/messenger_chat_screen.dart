@@ -3,6 +3,7 @@ import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/features/messenger/presentation/controllers/messenger_tracking_controller.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/utils/back_or_go.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/features/chat/presentation/controllers/chat_controller.dart';
 import 'package:customer_app/features/chat/presentation/widgets/chat_image_widgets.dart';
@@ -10,7 +11,6 @@ import 'package:customer_app/features/chat/presentation/widgets/chat_system_note
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Customer↔driver chat for a messenger order (SCRUM-41 chat endpoints).
 /// Same [ChatController] as ride/food, keyed with [ChatKind.messenger].
@@ -113,7 +113,7 @@ class _MessengerChatScreenState extends ConsumerState<MessengerChatScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
-          onPressed: () => context.pop(),
+          onPressed: () => backOrGo(context, '/messenger/tracking/${widget.orderId}'),
         ),
         title: Row(
           children: [

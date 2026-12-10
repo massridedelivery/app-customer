@@ -199,9 +199,10 @@ class HomeController extends _$HomeController {
         List<geocoding.Placemark> placemarks = await geocoding
             .placemarkFromCoordinates(latLng.latitude, latLng.longitude);
         if (!ref.mounted) return;
-        if (placemarks.isNotEmpty) {
-          final p = placemarks.first;
-          final address = '${p.name}, ${p.locality}';
+        final address = placemarks.isEmpty
+            ? null
+            : placemarkLabel(placemarks.first);
+        if (address != null) {
           state = state.copyWith(
             pickupAddress: address,
             foodAddress: _foodIsManual ? state.foodAddress : address,
@@ -287,18 +288,9 @@ class HomeController extends _$HomeController {
     try {
       List<geocoding.Placemark> placemarks = await geocoding
           .placemarkFromCoordinates(target.latitude, target.longitude);
-      if (placemarks.isEmpty) {
-        address = _kFallbackPlaceName;
-      } else {
-        final p = placemarks.first;
-        final formatted = formatAddressParts([
-          p.name,
-          p.street,
-          p.subLocality,
-          p.locality,
-        ]);
-        address = formatted.isEmpty ? _kFallbackPlaceName : formatted;
-      }
+      address =
+          (placemarks.isEmpty ? null : placemarkLabel(placemarks.first)) ??
+          _kFallbackPlaceName;
     } catch (e) {
       address = _kFallbackPlaceName;
     }

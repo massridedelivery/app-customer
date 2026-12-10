@@ -5,6 +5,7 @@ import 'package:customer_app/core/data/api_repository.dart';
 import 'package:customer_app/core/data/token_storage.dart';
 import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/core/services/socket_service.dart';
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
 import 'package:customer_app/features/chat/data/chat_image_processor.dart';
 import 'package:customer_app/features/chat/data/chat_media_repository.dart';
 import 'package:customer_app/features/chat/domain/chat_room_ids.dart';
@@ -242,6 +243,31 @@ void main() {
     void frame(Map<String, dynamic> data, {String room = 'job:job-1'}) => socket
         .frames
         .add({'type': 'chat_message', 'room_id': room, 'data': data});
+
+    test('a ride booked ahead before contact opens: CONTACT_NOT_OPEN says '
+        'so and keeps the backend time', () async {
+      await n().sendMessage('สวัสดี');
+      expect(api.sent, hasLength(1));
+      api.sendError = DioException(
+        requestOptions: RequestOptions(path: '/x'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/x'),
+          statusCode: 403,
+          data: {
+            'code': 'CONTACT_NOT_OPEN',
+            'error': 'x',
+            'contact_opens_at': '2026-12-10T13:25:00Z',
+          },
+        ),
+      );
+      await n().sendMessage('ถึงไหนแล้ว');
+      expect(st().error, ContactNotOpen.code);
+      expect(st().messages.where((m) => m.text == 'ถึงไหนแล้ว'), isEmpty);
+      expect(
+        c.read(contactOpensAtProvider)['job-1'],
+        DateTime.utc(2026, 12, 10, 13, 25),
+      );
+    });
 
     test('sends: processed upload, image message, echo replaces it', () async {
       await n().sendImage(_phonePhoto(3200, 2400), caption: ' ดูตรงนี้ ');

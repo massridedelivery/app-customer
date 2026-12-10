@@ -1,4 +1,5 @@
 import 'package:customer_app/core/managers/providers.dart';
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
 import 'package:customer_app/features/advance_booking/domain/scheduled_ride.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_driver_card.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
@@ -85,24 +86,46 @@ void main() {
     expect(find.byKey(const Key('scheduledRideDriverCall')), findsNothing);
   });
 
-  testWidgets('contact not open yet: says from when, chat stays put', (
+  testWidgets('contact not open yet: buttons disabled, says from when', (
     tester,
   ) async {
     final opens = DateTime.now().add(const Duration(hours: 2));
-    await _pump(tester, _ride(contactOpensAt: opens));
-    expect(find.textContaining('ติดต่อคนขับได้ตั้งแต่'), findsOneWidget);
+    await _pump(tester, _ride(contactOpensAt: opens), calls: true);
+    expect(find.textContaining('เปิดแชท/โทรได้ตั้งแต่'), findsOneWidget);
+    for (final key in ['scheduledRideDriverChat', 'scheduledRideDriverCall']) {
+      final button = tester.widget<OutlinedButton>(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+        ),
+      );
+      expect(button.onPressed, isNull, reason: key);
+    }
 
     await tester.tap(find.byKey(const Key('scheduledRideDriverChat')));
     await tester.pumpAndSettle();
     expect(find.text('chat j1'), findsNothing);
-    expect(find.textContaining('ติดต่อคนขับได้ตั้งแต่'), findsNWidgets(2));
+  });
+
+  testWidgets('a CONTACT_NOT_OPEN refusal overrules a clock that ran ahead', (
+    tester,
+  ) async {
+    final opened = DateTime.now().subtract(const Duration(minutes: 1));
+    await _pump(tester, _ride(contactOpensAt: opened));
+    expect(find.textContaining('เปิดแชท/โทรได้ตั้งแต่'), findsNothing);
+
+    ProviderScope.containerOf(tester.element(find.byType(AdvanceDriverCard)))
+        .read(contactOpensAtProvider.notifier)
+        .record('j1', DateTime.now().add(const Duration(minutes: 10)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('เปิดแชท/โทรได้ตั้งแต่'), findsOneWidget);
   });
 
   testWidgets('contact open: chat opens the ride chat; call shows when '
       'calling is on', (tester) async {
     final opened = DateTime.now().subtract(const Duration(minutes: 1));
     await _pump(tester, _ride(contactOpensAt: opened), calls: true);
-    expect(find.textContaining('ติดต่อคนขับได้ตั้งแต่'), findsNothing);
+    expect(find.textContaining('เปิดแชท/โทรได้ตั้งแต่'), findsNothing);
     expect(find.byKey(const Key('scheduledRideDriverCall')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('scheduledRideDriverChat')));

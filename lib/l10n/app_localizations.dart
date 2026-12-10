@@ -7294,8 +7294,14 @@ abstract class AppLocalizations {
   /// No description provided for @scheduledRideDriverContactFrom.
   ///
   /// In en, this message translates to:
-  /// **'You can contact the driver from {time}'**
+  /// **'Chat and call open from {time}'**
   String scheduledRideDriverContactFrom(String time);
+
+  /// No description provided for @advanceContactNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t chat with or call the driver yet'**
+  String get advanceContactNotOpen;
 
   /// No description provided for @scheduledRideFindingDriver.
   ///

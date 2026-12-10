@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/core/services/push_notification_service.dart';
 import 'package:customer_app/core/services/socket_service.dart';
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
 import 'package:customer_app/features/chat/data/chat_image_processor.dart';
 import 'package:customer_app/features/chat/data/chat_media_repository.dart';
 import 'package:customer_app/features/chat/domain/chat_room_ids.dart';
@@ -290,9 +291,22 @@ class ChatController extends _$ChatController {
       // Remove optimistic message and set error
       state = state.copyWith(
         messages: state.messages.where((m) => m.id != tempId).toList(),
-        error: e.toString(),
+        error: _noteContactNotOpen(e) ? ContactNotOpen.code : e.toString(),
       );
     }
+  }
+
+  /// A ride booked ahead whose driver can't be messaged yet: keeps the
+  /// backend's opening time for the chat's message (and the booking's
+  /// buttons). Whether [e] was that refusal.
+  bool _noteContactNotOpen(Object e) {
+    final refusal = ContactNotOpen.from(e);
+    if (refusal == null) return false;
+    final at = refusal.opensAt;
+    if (at != null) {
+      ref.read(contactOpensAtProvider.notifier).record(room.id, at);
+    }
+    return true;
   }
 
   /// Sends a photo: shows it at once with a progress ring, then scales it
@@ -418,6 +432,9 @@ class ChatController extends _$ChatController {
       try {
         await _postMessage(text: caption, msgType: 'image', fileKey: fileKey);
       } on DioException catch (e) {
+        if (_noteContactNotOpen(e)) {
+          state = state.copyWith(error: ContactNotOpen.code);
+        }
         throw ChatImageException.fromDio(e);
       }
       // Sent; the WebSocket echo (deduped on its id) replaces the bubble.

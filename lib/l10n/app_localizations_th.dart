@@ -3958,8 +3958,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String scheduledRideDriverContactFrom(String time) {
-    return 'ติดต่อคนขับได้ตั้งแต่ $time';
+    return 'เปิดแชท/โทรได้ตั้งแต่ $time';
   }
+
+  @override
+  String get advanceContactNotOpen => 'ยังแชทหรือโทรหาคนขับไม่ได้ในตอนนี้';
 
   @override
   String get scheduledRideFindingDriver => 'รอคนขับรับงาน';

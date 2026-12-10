@@ -589,13 +589,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final jobId = state.pathParameters['id']!;
           final peer = state.extra;
-          return BackOrGoScope(
-            fallback: '/live/$jobId',
-            child: ChatScreen(
-              jobId: jobId,
-              peer: peer is ChatPeer ? peer : null,
-            ),
-          );
+          // ChatScreen holds its own BackOrGoScope: back goes to the live
+          // ride, or to the booking of a ride that hasn't set off.
+          return ChatScreen(jobId: jobId, peer: peer is ChatPeer ? peer : null);
         },
       ),
       GoRoute(

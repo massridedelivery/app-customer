@@ -2,6 +2,7 @@ import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/utils/back_or_go.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/live_food_tracking_controller.dart';
 import 'package:customer_app/features/chat/presentation/controllers/chat_controller.dart';
@@ -9,7 +10,6 @@ import 'package:customer_app/features/chat/presentation/widgets/chat_image_widge
 import 'package:customer_app/features/chat/presentation/widgets/chat_system_note.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class FoodChatScreen extends ConsumerStatefulWidget {
   final String orderId;
@@ -112,7 +112,7 @@ class _FoodChatScreenState extends ConsumerState<FoodChatScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
-          onPressed: () => context.pop(),
+          onPressed: () => backOrGo(context, '/food-order/tracking/${widget.orderId}'),
         ),
         title: Row(
           children: [

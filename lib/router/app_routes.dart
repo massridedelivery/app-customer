@@ -8,6 +8,7 @@ import 'package:customer_app/features/auth/presentation/screens/forgot_password_
 import 'package:customer_app/features/auth/presentation/screens/new_password_screen.dart';
 // Removing finding_rider_screen import
 import 'package:customer_app/features/active_orders/presentation/controllers/active_orders_controller.dart';
+import 'package:customer_app/core/utils/back_or_go.dart';
 import 'package:customer_app/features/food_order/presentation/screens/food_chat_screen.dart';
 import 'package:customer_app/features/food_order/presentation/screens/food_rating_screen.dart';
 import 'package:customer_app/features/food_order/presentation/screens/food_receipt_screen.dart';
@@ -459,7 +460,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/food-order/chat/:id',
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
-          return FoodChatScreen(orderId: orderId);
+          return BackOrGoScope(
+            fallback: '/food-order/tracking/$orderId',
+            child: FoodChatScreen(orderId: orderId),
+          );
         },
       ),
       GoRoute(
@@ -539,7 +543,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/messenger/chat/:id',
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
-          return MessengerChatScreen(orderId: orderId);
+          return BackOrGoScope(
+            fallback: '/messenger/tracking/$orderId',
+            child: MessengerChatScreen(orderId: orderId),
+          );
         },
       ),
       GoRoute(
@@ -575,7 +582,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
         builder: (context, state) {
           final jobId = state.pathParameters['id']!;
-          return ChatScreen(jobId: jobId);
+          return BackOrGoScope(
+            fallback: '/live/$jobId',
+            child: ChatScreen(jobId: jobId),
+          );
         },
       ),
       GoRoute(

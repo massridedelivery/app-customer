@@ -2,6 +2,7 @@ import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/utils/back_or_go.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/core/utils/plate_format.dart';
 import 'package:customer_app/features/chat/domain/models/chat_message.dart';
@@ -12,7 +13,6 @@ import 'package:customer_app/features/live_ride/presentation/controllers/live_ri
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String jobId;
@@ -143,7 +143,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
-          onPressed: () => context.pop(),
+          onPressed: () => backOrGo(context, '/live/${widget.jobId}'),
         ),
         title: Row(
           children: [

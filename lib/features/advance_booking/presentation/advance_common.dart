@@ -81,6 +81,13 @@ AdvanceFormat advanceFormatOf(BuildContext context) {
   );
 }
 
+/// "เปิดแชท/โทรได้ตั้งแต่ วันนี้ 13:25": when the driver of a ride booked
+/// ahead can be reached.
+String contactOpensText(BuildContext context, DateTime opensAt) =>
+    AppLocalizations.of(context)!.scheduledRideDriverContactFrom(
+      advanceFormatOf(context).when(opensAt, now: DateTime.now()),
+    );
+
 /// "2 ชั่วโมง" / "45 นาที" for a lead time.
 String advanceLeadText(AppLocalizations l10n, int minutes) =>
     minutes >= 60 && minutes % 60 == 0

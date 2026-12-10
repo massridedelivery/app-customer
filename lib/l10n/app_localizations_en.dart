@@ -4011,8 +4011,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scheduledRideDriverContactFrom(String time) {
-    return 'You can contact the driver from $time';
+    return 'Chat and call open from $time';
   }
+
+  @override
+  String get advanceContactNotOpen =>
+      'You can\'t chat with or call the driver yet';
 
   @override
   String get scheduledRideFindingDriver => 'Waiting for a driver';

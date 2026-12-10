@@ -396,6 +396,10 @@ void main() {
         CallException.fromDio(_dio(409, 'CALL_ENDED')).error,
         CallError.ended,
       );
+      expect(
+        CallException.fromDio(_dio(403, 'CONTACT_NOT_OPEN')).error,
+        CallError.contactNotOpen,
+      );
       expect(CallException.fromDio(_dio(404)).error, CallError.notFound);
       expect(CallException.fromDio(_dio(500)).error, CallError.failed);
     });

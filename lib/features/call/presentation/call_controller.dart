@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
 import 'package:customer_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:customer_app/features/call/data/call_media.dart';
 import 'package:customer_app/features/call/data/call_repository.dart';
@@ -280,6 +281,10 @@ class CallController extends Notifier<CallSession?> {
         ref.read(callRefusedOrdersProvider.notifier).add(jobId);
       }
       if (e.error == CallError.disabled) ref.invalidate(callSettingsProvider);
+      final opensAt = ContactNotOpen.from(e.cause)?.opensAt;
+      if (opensAt != null) {
+        ref.read(contactOpensAtProvider.notifier).record(jobId, opensAt);
+      }
       return e.error;
     } catch (e) {
       await media.close();

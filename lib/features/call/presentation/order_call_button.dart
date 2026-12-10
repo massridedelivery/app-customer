@@ -1,4 +1,6 @@
 import 'package:customer_app/core/managers/providers.dart';
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
+import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
 import 'package:customer_app/features/call/data/call_repository.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:customer_app/features/call/presentation/call_controller.dart';
@@ -79,11 +81,18 @@ Future<void> placeOrderCall(
       .read(callControllerProvider.notifier)
       .startCall(kind, jobId);
   if (error == null) return;
+  final opensAt = error == CallError.contactNotOpen
+      ? ref.read(contactOpensAtProvider)[jobId]
+      : null;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(callErrorText(l10n, error)),
+        content: Text(
+          opensAt != null && context.mounted
+              ? contactOpensText(context, opensAt)
+              : callErrorText(l10n, error),
+        ),
         // An action makes a SnackBar stay until dismissed; let it time out.
         persist: false,
         duration: const Duration(seconds: 6),
@@ -101,6 +110,7 @@ String callErrorText(AppLocalizations l10n, CallError error) => switch (error) {
   CallError.busy => l10n.callErrorBusy,
   CallError.notAllowed => l10n.callErrorNotAllowed,
   CallError.blocked => l10n.callErrorBlocked,
+  CallError.contactNotOpen => l10n.advanceContactNotOpen,
   CallError.disabled => l10n.callErrorDisabled,
   CallError.notFound => l10n.callErrorNotFound,
   CallError.microphone => l10n.callErrorMicrophone,

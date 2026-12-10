@@ -1,5 +1,6 @@
 import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/core/services/api_service.dart';
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,10 @@ enum CallError {
 
   /// 403 CALL_BLOCKED: one side blocked the other in chat.
   blocked,
+
+  /// 403 CONTACT_NOT_OPEN: a ride booked ahead whose driver can't be called
+  /// yet (see `ContactNotOpen`).
+  contactNotOpen,
 
   /// 503 CALL_DISABLED: calling is switched off. Hide the button.
   disabled,
@@ -53,6 +58,7 @@ class CallException implements Exception {
       (_, 'CALL_BUSY') => CallError.busy,
       (_, 'CALL_NOT_ALLOWED') => CallError.notAllowed,
       (_, 'CALL_BLOCKED') => CallError.blocked,
+      (_, ContactNotOpen.code) => CallError.contactNotOpen,
       (_, 'CALL_DISABLED') => CallError.disabled,
       (_, 'CALL_ENDED') => CallError.ended,
       (404, _) => CallError.notFound,

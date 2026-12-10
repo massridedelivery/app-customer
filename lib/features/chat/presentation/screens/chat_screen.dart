@@ -1,3 +1,7 @@
+import 'package:customer_app/features/advance_booking/domain/contact_window.dart';
+import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
+import 'package:customer_app/features/advance_booking/presentation/advance_driver_card.dart';
+import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
@@ -96,9 +100,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
 
     final isActiveJob = rideJobId == widget.jobId;
+    // Not the live ride: maybe a ride booked ahead whose driver hasn't set
+    // off (e.g. a chat push before pickup). Its driver comes from the
+    // booking, and back goes to it rather than the live screen.
+    final booking = isActiveJob
+        ? null
+        : ref.watch(
+            scheduledRidesProvider.select(
+              (r) => r.value
+                  ?.where((b) => b.id == widget.jobId && !b.isLive)
+                  .firstOrNull,
+            ),
+          );
+    final peer =
+        widget.peer ?? (booking == null ? null : bookingChatPeer(booking));
+    final backTo = booking == null
+        ? '/live/${widget.jobId}'
+        : '/scheduled/${widget.jobId}';
     final driverName = isActiveJob
         ? (rideDriverName ?? l10n.liveChatDriver)
-        : (widget.peer?.name ?? l10n.liveChatDriver);
+        : (peer?.name ?? l10n.liveChatDriver);
     // Header subtitle: car model + plate and province (e.g. "Honda City •
     // กภ1234 กรุงเทพมหานคร"), falling
     // back to a generic label until the driver details arrive.
@@ -107,7 +128,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             rideVehicleType,
             ridePlate,
           ].where((e) => (e ?? '').trim().isNotEmpty).join('  •  ')
-        : (widget.peer?.subtitle ?? '');
+        : (peer?.subtitle ?? '');
     final headerSubtitle = vehicleInfo.isNotEmpty
         ? vehicleInfo
         : l10n.liveChatSubtitle;
@@ -119,6 +140,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
       // A failed send drops the optimistic bubble; the inline error UI only
       // shows on an empty thread, so surface a snackbar otherwise.
+      // A ride booked ahead whose driver can't be messaged yet: say from
+      // when, whatever the thread holds.
+      if (next.error == ContactNotOpen.code &&
+          previous?.error != ContactNotOpen.code) {
+        final opensAt = ref.read(contactOpensAtProvider)[widget.jobId];
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                opensAt != null
+                    ? contactOpensText(context, opensAt)
+                    : l10n.advanceContactNotOpen,
+              ),
+            ),
+          );
+        return;
+      }
       if (next.error != null &&
           next.error != previous?.error &&
           next.messages.isNotEmpty) {
@@ -130,7 +169,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     });
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: AppColors.white,
       appBar: AppBar(
         actions: [
@@ -148,7 +187,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
-          onPressed: () => backOrGo(context, '/live/${widget.jobId}'),
+          onPressed: () => backOrGo(context, backTo),
         ),
         title: Row(
           children: [
@@ -331,6 +370,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ],
       ),
     );
+    return BackOrGoScope(fallback: backTo, child: scaffold);
   }
 
   Widget _buildMessageBubble(ChatMessage message, {required bool isMe}) {

@@ -29,6 +29,10 @@ class ScheduledRide {
     this.vehicleName,
     this.vehiclePlate,
     this.vehicleDescription,
+    this.driverAvatarUrl,
+    this.driverRating,
+    this.vehicleProvince,
+    this.contactOpensAt,
   });
 
   final String id;
@@ -77,6 +81,18 @@ class ScheduledRide {
 
   /// "Toyota Altis สีขาว".
   final String? vehicleDescription;
+
+  /// The driver's photo and star rating (driver_info), when sent.
+  final String? driverAvatarUrl;
+  final double? driverRating;
+
+  /// The plate's province, "กรุงเทพมหานคร".
+  final String? vehicleProvince;
+
+  /// From when the customer may chat with and call the driver who has the
+  /// ride (contact_opens_at). Null when the backend doesn't open contact
+  /// before the ride starts — the card then shows no chat or call.
+  final DateTime? contactOpensAt;
 
   /// The fare without the advance booking fee.
   double get rideFare => (fare - advanceFee) < 0 ? fare : fare - advanceFee;
@@ -169,6 +185,12 @@ class ScheduledRide {
           str(driver['vehicle_color']),
         ].whereType<String>().join(' '),
       ),
+      driverAvatarUrl: str(driver['avatar_url']),
+      driverRating: driver['rating'] is num
+          ? (driver['rating'] as num).toDouble()
+          : null,
+      vehicleProvince: str(driver['vehicle_province']),
+      contactOpensAt: time(json['contact_opens_at']),
     );
   }
 }

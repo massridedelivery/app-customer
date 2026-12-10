@@ -4004,6 +4004,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduledRideDriverFound => 'A driver has taken it';
 
   @override
+  String get scheduledRideDriverChat => 'Chat';
+
+  @override
+  String get scheduledRideDriverCall => 'Call';
+
+  @override
+  String scheduledRideDriverContactFrom(String time) {
+    return 'You can contact the driver from $time';
+  }
+
+  @override
   String get scheduledRideFindingDriver => 'Waiting for a driver';
 
   @override

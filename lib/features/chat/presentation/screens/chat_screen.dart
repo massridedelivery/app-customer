@@ -5,6 +5,7 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/back_or_go.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/core/utils/plate_format.dart';
+import 'package:customer_app/features/chat/domain/chat_peer.dart';
 import 'package:customer_app/features/chat/domain/models/chat_message.dart';
 import 'package:customer_app/features/chat/presentation/controllers/chat_controller.dart';
 import 'package:customer_app/features/chat/presentation/widgets/chat_image_widgets.dart';
@@ -17,7 +18,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class ChatScreen extends ConsumerStatefulWidget {
   final String jobId;
 
-  const ChatScreen({super.key, required this.jobId});
+  /// Who the chat is with when it isn't the live ride's (a ride booked
+  /// ahead, before it starts).
+  final ChatPeer? peer;
+
+  const ChatScreen({super.key, required this.jobId, this.peer});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -93,7 +98,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final isActiveJob = rideJobId == widget.jobId;
     final driverName = isActiveJob
         ? (rideDriverName ?? l10n.liveChatDriver)
-        : l10n.liveChatDriver;
+        : (widget.peer?.name ?? l10n.liveChatDriver);
     // Header subtitle: car model + plate and province (e.g. "Honda City •
     // กภ1234 กรุงเทพมหานคร"), falling
     // back to a generic label until the driver details arrive.
@@ -102,7 +107,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             rideVehicleType,
             ridePlate,
           ].where((e) => (e ?? '').trim().isNotEmpty).join('  •  ')
-        : '';
+        : (widget.peer?.subtitle ?? '');
     final headerSubtitle = vehicleInfo.isNotEmpty
         ? vehicleInfo
         : l10n.liveChatSubtitle;

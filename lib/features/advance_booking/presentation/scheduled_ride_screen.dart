@@ -7,6 +7,7 @@ import 'package:customer_app/features/advance_booking/domain/advance_config.dart
 import 'package:customer_app/features/advance_booking/domain/advance_refusal.dart';
 import 'package:customer_app/features/advance_booking/domain/scheduled_ride.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
+import 'package:customer_app/features/advance_booking/presentation/advance_driver_card.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_ticket.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_time_sheet.dart';
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
@@ -373,44 +374,7 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
                 if (ride.hasDriver && ride.driverName != null) ...[
                   const SizedBox(height: 12),
-                  AdvanceCard(
-                    key: const Key('scheduledRideDriver'),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 24,
-                          backgroundColor: AppColors.foundationGrayscale300,
-                          child: Icon(
-                            Icons.person_rounded,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ride.driverName!,
-                                style: AppTypography.label1.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                [
-                                  ride.vehicleDescription,
-                                  ride.vehiclePlate,
-                                ].whereType<String>().join(' · '),
-                                style: AppTypography.caption3.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  AdvanceDriverCard(ride: ride),
                 ],
                 const SizedBox(height: 12),
                 _FareCard(

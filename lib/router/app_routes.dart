@@ -26,6 +26,7 @@ import 'package:customer_app/features/home/presentation/screens/transport/messen
 import 'package:customer_app/features/home/presentation/screens/transport/pickup_selection_screen.dart';
 import 'package:customer_app/features/home/presentation/screens/transport/place_search_screen.dart';
 import 'package:customer_app/features/home/presentation/screens/transport/ride_landing_screen.dart';
+import 'package:customer_app/features/chat/domain/chat_peer.dart';
 import 'package:customer_app/features/chat/domain/chat_room_ids.dart';
 import 'package:customer_app/features/chat/presentation/screens/chat_screen.dart';
 import 'package:customer_app/features/live_ride/presentation/screens/live_ride_screen.dart';
@@ -587,9 +588,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
         builder: (context, state) {
           final jobId = state.pathParameters['id']!;
+          final peer = state.extra;
           return BackOrGoScope(
             fallback: '/live/$jobId',
-            child: ChatScreen(jobId: jobId),
+            child: ChatScreen(
+              jobId: jobId,
+              peer: peer is ChatPeer ? peer : null,
+            ),
           );
         },
       ),

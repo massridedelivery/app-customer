@@ -3951,6 +3951,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get scheduledRideDriverFound => 'มีคนขับรับงานแล้ว';
 
   @override
+  String get scheduledRideDriverChat => 'แชท';
+
+  @override
+  String get scheduledRideDriverCall => 'โทร';
+
+  @override
+  String scheduledRideDriverContactFrom(String time) {
+    return 'ติดต่อคนขับได้ตั้งแต่ $time';
+  }
+
+  @override
   String get scheduledRideFindingDriver => 'รอคนขับรับงาน';
 
   @override

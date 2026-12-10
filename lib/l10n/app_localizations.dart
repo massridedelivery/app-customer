@@ -7279,6 +7279,24 @@ abstract class AppLocalizations {
   /// **'A driver has taken it'**
   String get scheduledRideDriverFound;
 
+  /// No description provided for @scheduledRideDriverChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get scheduledRideDriverChat;
+
+  /// No description provided for @scheduledRideDriverCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get scheduledRideDriverCall;
+
+  /// No description provided for @scheduledRideDriverContactFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You can contact the driver from {time}'**
+  String scheduledRideDriverContactFrom(String time);
+
   /// No description provided for @scheduledRideFindingDriver.
   ///
   /// In en, this message translates to:

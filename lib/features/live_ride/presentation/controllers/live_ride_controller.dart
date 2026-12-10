@@ -28,6 +28,11 @@ enum LiveJobOpening {
   /// Over for a while — an old notification, say. Never shown as live.
   ended,
 
+  /// Completed while the app was away (closed, or the "ride completed" push
+  /// tapped) and not rated yet: the payment summary, then the review — the
+  /// same end as a ride watched to the finish, not its trip details.
+  awaitingRating,
+
   /// Not one of this customer's rides.
   missing,
 }
@@ -450,6 +455,18 @@ class LiveRideController extends _$LiveRideController {
     );
   }
 
+  /// Whether the customer has yet to rate [jobId]. Unreadable counts as
+  /// rated, so the ride falls back to its trip details as before.
+  Future<bool> _awaitsRating(String jobId) async {
+    try {
+      final job = await ref.read(driverProfileRepositoryProvider).getJob(jobId);
+      return job != null && job.ratingByCustomer == null;
+    } catch (e) {
+      debugPrint('LiveRideController: ride rating unreadable: $e');
+      return false;
+    }
+  }
+
   // Pre-load a job (e.g. from app restart)
   /// Opens the live screen on [jobId], checking the ride itself first: an
   /// old notification or a stale link can name a ride long over, which must
@@ -477,6 +494,9 @@ class LiveRideController extends _$LiveRideController {
       if (held && isRideActiveStatus(state.jobStatus)) {
         state = state.copyWith(jobStatus: status);
         return LiveJobOpening.ending;
+      }
+      if (status == 'COMPLETED' && await _awaitsRating(jobId)) {
+        return LiveJobOpening.awaitingRating;
       }
       return LiveJobOpening.ended;
     }

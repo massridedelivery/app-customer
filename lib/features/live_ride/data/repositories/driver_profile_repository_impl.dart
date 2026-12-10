@@ -41,6 +41,21 @@ class DriverProfileRepositoryImpl implements IDriverProfileRepository {
   }
 
   @override
+  Future<CustomerJobsActiveModel?> getJob(String jobId) async {
+    try {
+      final response = await _apiService.dio.get('/api/customer/jobs/$jobId');
+      final data = response.data;
+      return data is Map<String, dynamic>
+          ? CustomerJobsActiveModel.fromJson(data)
+          : null;
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 404 || code == 403) return null;
+      rethrow;
+    }
+  }
+
+  @override
   Future<String?> getJobStatus(String jobId) async {
     try {
       final response = await _apiService.dio.get('/api/customer/jobs/$jobId');

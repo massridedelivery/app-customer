@@ -43,14 +43,18 @@ void main() {
       );
     });
 
-    test('a messenger push and other links are left alone', () {
+    test('a messenger delivered push opens its tracking, bound for the '
+        'summary and review — not the history list', () {
       expect(
         PushNotificationService.foodReceiptTarget(
           '/order/receipt/abc',
           'messenger_delivered',
         ),
-        isNull,
+        '/messenger/tracking/abc?summary=1',
       );
+    });
+
+    test('other links are left alone', () {
       expect(
         PushNotificationService.foodReceiptTarget(
           '/food-order/tracking/a',

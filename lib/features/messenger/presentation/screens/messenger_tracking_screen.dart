@@ -26,7 +26,16 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 class MessengerTrackingScreen extends ConsumerStatefulWidget {
   final String orderId;
 
-  const MessengerTrackingScreen({super.key, required this.orderId});
+  /// Opened from the "delivered" push: once the order reads as delivered and
+  /// not reviewed, move on to the payment summary and review, as when the
+  /// delivery is watched to the end.
+  final bool summaryIfUnreviewed;
+
+  const MessengerTrackingScreen({
+    super.key,
+    required this.orderId,
+    this.summaryIfUnreviewed = false,
+  });
 
   @override
   ConsumerState<MessengerTrackingScreen> createState() =>
@@ -35,6 +44,8 @@ class MessengerTrackingScreen extends ConsumerStatefulWidget {
 
 class _MessengerTrackingScreenState
     extends ConsumerState<MessengerTrackingScreen> {
+  /// Sent on to the payment summary already — at most once.
+  bool _sentToSummary = false;
   GoogleMapController? _mapController;
   bool _cameraFitted = false;
 
@@ -197,9 +208,18 @@ class _MessengerTrackingScreenState
       // transition (previous order existed and was not yet delivered) so opening
       // an already-delivered order from history stays on the detail view.
       final prevOrder = previous?.order;
-      if (prevOrder != null &&
+      final justDelivered =
+          prevOrder != null &&
           !prevOrder.isDelivered &&
-          (nextOrder?.isDelivered ?? false)) {
+          (nextOrder?.isDelivered ?? false);
+      final deliveredUnreviewed =
+          widget.summaryIfUnreviewed &&
+          nextOrder != null &&
+          nextOrder.id == widget.orderId &&
+          nextOrder.isDelivered &&
+          !nextOrder.isReviewed;
+      if ((justDelivered || deliveredUnreviewed) && !_sentToSummary) {
+        _sentToSummary = true;
         final id = nextOrder!.id;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {

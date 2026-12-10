@@ -46,6 +46,20 @@ class _Repo implements IDriverProfileRepository {
     if (statusFails) throw Exception('offline');
     return statuses[jobId];
   }
+
+  /// Rides the customer has already rated (`rating_by_customer` set).
+  final rated = <String>{};
+
+  @override
+  Future<CustomerJobsActiveModel?> getJob(String jobId) async {
+    final status = statuses[jobId];
+    if (status == null) return null;
+    return CustomerJobsActiveModel(
+      id: jobId,
+      status: status,
+      ratingByCustomer: rated.contains(jobId) ? 5 : null,
+    );
+  }
 }
 
 Future<void> _settle() async {
@@ -80,8 +94,24 @@ void main() {
 
   test('an old ride from a notification is never shown as live', () async {
     repo.statuses['old'] = 'COMPLETED';
+    repo.rated.add('old');
     expect(await controller().openJob('old'), LiveJobOpening.ended);
     expect(state().jobId, isNull, reason: 'nothing of it is kept');
+  });
+
+  test(
+    'completed while the app was away and not rated yet: the summary '
+    '(cash paid, app reopened or the "ride completed" push tapped)',
+    () async {
+      repo.statuses['done'] = 'COMPLETED';
+      expect(await controller().openJob('done'), LiveJobOpening.awaitingRating);
+      expect(state().jobId, isNull, reason: 'never shown as live');
+    },
+  );
+
+  test('a cancelled ride never asks for a rating', () async {
+    repo.statuses['gone'] = 'CANCELLED';
+    expect(await controller().openJob('gone'), LiveJobOpening.ended);
   });
 
   test('a ride that is not the customer\'s goes nowhere', () async {

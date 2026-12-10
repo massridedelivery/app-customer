@@ -1,6 +1,7 @@
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/features/live_ride/data/repositories/driver_profile_repository_impl.dart';
 import 'package:customer_app/features/live_ride/domain/models/driver_profile_model.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,28 @@ class PaymentSummaryScreen extends ConsumerStatefulWidget {
 
 class _PaymentSummaryScreenState extends ConsumerState<PaymentSummaryScreen> {
   int? _selectedTip;
+
+  /// The ride being summed up: handed over by the live screen, or — opened
+  /// after the app was away when the ride ended — read here.
+  late DriverProfileModel? _profile = widget.driverProfile;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_profile == null) _loadRide();
+  }
+
+  Future<void> _loadRide() async {
+    try {
+      final job = await ref
+          .read(driverProfileRepositoryProvider)
+          .getJob(widget.jobId);
+      if (!mounted || job == null) return;
+      setState(() => _profile = DriverProfileModel.fromActiveJob(job));
+    } catch (e) {
+      debugPrint('PaymentSummary: ride unreadable: $e');
+    }
+  }
 
   static const _tipOptions = [10, 20, 50];
 
@@ -75,14 +98,14 @@ class _PaymentSummaryScreenState extends ConsumerState<PaymentSummaryScreen> {
     final tipQuery = _selectedTip != null ? '?tip=$_selectedTip' : '';
     context.pushReplacement(
       '/rating/${widget.jobId}$tipQuery',
-      extra: widget.driverProfile,
+      extra: _profile,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final profile = widget.driverProfile;
+    final profile = _profile;
     final method = (profile?.paymentMethod ?? '').toUpperCase();
     // Cash / cash-on-delivery has no channel to deduct a tip from, so the tip
     // selector only makes sense for card / PromptPay.

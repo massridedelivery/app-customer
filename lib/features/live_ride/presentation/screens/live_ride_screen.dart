@@ -103,9 +103,11 @@ class _LiveRideScreenState extends ConsumerState<LiveRideScreen> {
       // It may be what opened this: the pinned notification of that ride.
       unawaited(ref.read(rideOngoingNotificationProvider).clear());
     }
-    context.go(
-      opening == LiveJobOpening.ended ? '/trip/$jobId?type=RIDE' : '/main',
-    );
+    context.go(switch (opening) {
+      LiveJobOpening.awaitingRating => '/payment-summary/$jobId',
+      LiveJobOpening.ended => '/trip/$jobId?type=RIDE',
+      _ => '/main',
+    });
   }
 
   @override

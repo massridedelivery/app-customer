@@ -496,7 +496,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/messenger/tracking/:id',
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
-          return MessengerTrackingScreen(orderId: orderId);
+          return MessengerTrackingScreen(
+            orderId: orderId,
+            summaryIfUnreviewed: state.uri.queryParameters['summary'] == '1',
+          );
         },
       ),
       // Paths the backend's pushes use (notification/service.go Link*) that
@@ -529,10 +532,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/advance-booking/confirm',
         builder: (context, state) => const AdvanceConfirmScreen(),
       ),
+      // "Ride completed" (and a booked-ahead ride's no-driver / no-show) push.
+      // The live screen reads the ride and sends it on: the payment summary
+      // and review when it is completed and not rated yet, else its details.
       GoRoute(
         path: '/ride/receipt/:id',
-        redirect: (context, state) =>
-            '/trip/${state.pathParameters['id']}?type=RIDE',
+        redirect: (context, state) => '/live/${state.pathParameters['id']}',
       ),
       // A food or messenger order's: the push doesn't say which.
       GoRoute(

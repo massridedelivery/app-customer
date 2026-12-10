@@ -38,6 +38,8 @@ abstract class CustomerJobsActiveModel with _$CustomerJobsActiveModel {
     // Unpaid cancellation fees from earlier rides this ride carries; already
     // inside amount_due.
     @JsonKey(name: 'prior_cancel_fee') @Default(0.0) double priorCancelFee,
+    // The customer's star rating of this ride; absent until they rate it.
+    @JsonKey(name: 'rating_by_customer') int? ratingByCustomer,
     @JsonKey(name: 'created_at') DateTime? createdAt,
     @JsonKey(name: 'updated_at') DateTime? updatedAt,
     @JsonKey(name: 'driver_info') DriverJobInfoModel? driverJobInfo,

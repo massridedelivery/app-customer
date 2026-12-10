@@ -40,6 +40,9 @@ class _Repo implements IDriverProfileRepository {
 
   @override
   Future<String?> getJobStatus(String jobId) async => active?.status;
+
+  @override
+  Future<CustomerJobsActiveModel?> getJob(String jobId) async => null;
 }
 
 // backend job.QueuedNext.

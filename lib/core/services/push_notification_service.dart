@@ -460,16 +460,19 @@ class PushNotificationService {
 
   /// `/order/receipt/{id}` is shared by food and messenger pushes. A food
   /// one (delivered, or cancelled: no driver / out of stock — those carry no
-  /// `type`) opens that order's detail; a messenger one (`type`
-  /// `messenger_…`) keeps the router's history fallback. Null when [path]
-  /// isn't a food receipt link.
+  /// `type`) opens that order's detail. A messenger one (`type`
+  /// `messenger_…`, i.e. delivered) opens its tracking page asked to move on
+  /// to the payment summary and review while it isn't reviewed — not the
+  /// history list. Null when [path] isn't a receipt link.
   @visibleForTesting
   static String? foodReceiptTarget(String path, Object? type) {
     const prefix = '/order/receipt/';
     if (!path.startsWith(prefix)) return null;
-    if (type is String && type.startsWith('messenger')) return null;
     final id = path.substring(prefix.length);
     if (id.isEmpty || id.contains('/')) return null;
+    if (type is String && type.startsWith('messenger')) {
+      return '/messenger/tracking/$id?summary=1';
+    }
     return '/trip/$id?type=FOOD';
   }
 

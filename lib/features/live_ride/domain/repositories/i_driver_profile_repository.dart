@@ -6,4 +6,8 @@ abstract interface class IDriverProfileRepository {
   /// One ride's status (`GET /api/customer/jobs/:id`), upper-cased; null when
   /// the customer has no such ride.
   Future<String?> getJobStatus(String jobId);
+
+  /// The whole ride (`GET /api/customer/jobs/:id`, the same shape as the
+  /// active one); null when the customer has no such ride.
+  Future<CustomerJobsActiveModel?> getJob(String jobId);
 }

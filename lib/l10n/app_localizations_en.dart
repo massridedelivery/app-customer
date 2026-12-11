@@ -4637,6 +4637,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advanceBookNew => 'Book ahead';
 
   @override
+  String get advanceTabNew => 'New booking';
+
+  @override
+  String advanceTabBooked(int count) {
+    return 'Booked ($count)';
+  }
+
+  @override
   String get advanceDriverChangedBanner =>
       'The driver can\'t make it. We\'re finding a new one · free to cancel';
 

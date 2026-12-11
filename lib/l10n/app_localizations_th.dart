@@ -4574,6 +4574,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get advanceBookNew => 'จองล่วงหน้า';
 
   @override
+  String get advanceTabNew => 'จองใหม่';
+
+  @override
+  String advanceTabBooked(int count) {
+    return 'งานที่จองไว้ ($count)';
+  }
+
+  @override
   String get advanceDriverChangedBanner =>
       'คนขับคนเดิมรับงานไม่ได้ กำลังหาคนขับใหม่ให้ · ยกเลิกได้ฟรี';
 

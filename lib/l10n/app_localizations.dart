@@ -8329,6 +8329,18 @@ abstract class AppLocalizations {
   /// **'Book ahead'**
   String get advanceBookNew;
 
+  /// No description provided for @advanceTabNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New booking'**
+  String get advanceTabNew;
+
+  /// No description provided for @advanceTabBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked ({count})'**
+  String advanceTabBooked(int count);
+
   /// No description provided for @advanceDriverChangedBanner.
   ///
   /// In en, this message translates to:

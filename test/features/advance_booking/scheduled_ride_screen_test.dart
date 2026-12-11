@@ -229,7 +229,7 @@ void main() {
     expect(find.text('สมชาย'), findsOneWidget);
     expect(find.text('Toyota Altis สีขาว'), findsOneWidget);
     expect(find.text('กข 1234'), findsOneWidget);
-    expect(find.text('มีคนขับแล้ว'), findsOneWidget);
+    expect(find.text('คนขับรับงานแล้ว'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const Key('scheduledRideFare')),
@@ -396,6 +396,38 @@ void main() {
     expect(find.byKey(const Key('scheduledRideNotFound')), findsOneWidget);
   });
 
+  testWidgets('bookings list: a claimed booking shows its driver, an '
+      'unclaimed one does not', (tester) async {
+    await _pump(
+      tester,
+      const Scaffold(body: ScheduledBookingsList()),
+      jobs: [
+        _job(id: 'a'),
+        {
+          // Claimed: still PENDING, no driver_id, the driver in driver_info.
+          ..._job(id: 'b', scheduledAt: '2026-11-23T01:00:00Z'),
+          'reserved_driver_id': 'd1',
+          'driver_info': {
+            'full_name': 'สมชาย',
+            'phone': '',
+            'vehicle_plate': 'กข 1234',
+            'vehicle_province': 'กรุงเทพมหานคร',
+            'vehicle_model': 'Toyota Altis',
+            'vehicle_color': 'สีขาว',
+          },
+        },
+      ],
+    );
+    expect(find.byKey(const Key('scheduledDriver_a')), findsNothing);
+    expect(find.byKey(const Key('scheduledDriver_b')), findsOneWidget);
+    expect(
+      find.text('สมชาย · Toyota Altis สีขาว · กข 1234 กรุงเทพมหานคร'),
+      findsOneWidget,
+    );
+    expect(find.text('รอคนขับ'), findsOneWidget);
+    expect(find.text('คนขับรับงานแล้ว'), findsOneWidget);
+  });
+
   testWidgets('bookings list: grouped by day with status chips', (
     tester,
   ) async {
@@ -416,7 +448,7 @@ void main() {
     expect(find.text('07:30'), findsOneWidget);
     expect(find.text('08:00'), findsOneWidget);
     expect(find.text('รอคนขับ'), findsOneWidget);
-    expect(find.text('มีคนขับแล้ว'), findsOneWidget);
+    expect(find.text('คนขับรับงานแล้ว'), findsOneWidget);
     expect(find.text('บ้าน → สนามบินสุวรรณภูมิ'), findsNWidgets(2));
   });
 

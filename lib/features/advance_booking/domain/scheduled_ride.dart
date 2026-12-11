@@ -118,10 +118,13 @@ class ScheduledRide {
   /// COMPLETED / CANCELLED have a driver_id but are over).
   static const liveStatuses = {'ACCEPTED', 'ARRIVED_AT_PICK_UP', 'PICKED_UP'};
 
-  /// A driver has taken it (or is reserved for it).
+  /// A driver has taken it (or is reserved for it). A claimed booking stays
+  /// PENDING, so its status says nothing: the driver shows in driver_info
+  /// (backend v1.6.30) and reserved_driver_id.
   bool get hasDriver =>
       (driverId?.isNotEmpty ?? false) ||
-      (reservedDriverId?.isNotEmpty ?? false);
+      (reservedDriverId?.isNotEmpty ?? false) ||
+      (driverName?.isNotEmpty ?? false);
 
   /// Free cancelling ends here: the backend's free_cancel_until, else
   /// scheduled_at − advance_policy.free_cancel_minutes. Null when unknown.

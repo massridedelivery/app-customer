@@ -16,6 +16,7 @@ import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/features/live_ride/presentation/controllers/rating_controller.dart';
 import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:customer_app/features/trips/presentation/controllers/trip_detail_controller.dart';
+import 'package:customer_app/features/trips/presentation/controllers/trips_controller.dart';
 import 'package:customer_app/features/trips/presentation/states/trip_detail_state.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -112,6 +113,16 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(tripDetailControllerProvider);
+    // Gone (404, e.g. deleted by the office): off the history list too.
+    ref.listen(tripDetailControllerProvider, (prev, next) {
+      if (prev?.isLoading == true &&
+          !next.isLoading &&
+          next.error == null &&
+          next.foodDetails == null &&
+          next.rideDetails == null) {
+        ref.read(tripsControllerProvider.notifier).dropOrder(widget.tripId);
+      }
+    });
     // App-wide cached marker bitmaps (rasterised once per session).
     final pickupIcon = ref.watch(pickupMarkerProvider).value;
     final dropoffIcon = ref.watch(dropoffMarkerProvider).value;

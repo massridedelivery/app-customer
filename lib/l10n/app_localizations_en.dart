@@ -1814,7 +1814,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripDetailTitle => 'Trip details';
 
   @override
-  String get tripNotFound => 'Booking not found';
+  String get tripNotFound => 'This order is no longer here';
 
   @override
   String get tripNoMapData => 'No map data';

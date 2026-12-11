@@ -71,6 +71,17 @@ void main() {
       expect(r.contactOpensAt, DateTime.utc(2026, 12, 10, 13, 25));
     });
 
+    test('PENDING with only driver_info still has a driver', () {
+      final r = ScheduledRide.fromJson({
+        'id': 'j1',
+        'status': 'PENDING',
+        'scheduled_at': '2026-12-10T13:55:00Z',
+        'driver_info': {'full_name': 'สมชาย', 'phone': ''},
+      });
+      expect(r.status, 'PENDING');
+      expect(r.hasDriver, isTrue);
+    });
+
     test('released: no driver, no contact', () {
       final r = ScheduledRide.fromJson(job());
       expect(r.hasDriver, isFalse);

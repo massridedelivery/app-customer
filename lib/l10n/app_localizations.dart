@@ -3376,7 +3376,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Booking not found'**
+  /// **'This order is no longer here'**
   String get tripNotFound;
 
   /// No description provided for @tripNoMapData.

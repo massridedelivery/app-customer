@@ -21,6 +21,17 @@ class TripsController extends _$TripsController {
     return const TripsState();
   }
 
+  /// Takes an order that no longer exists (`404`) off the history list.
+  void dropOrder(String id) {
+    if (!state.historyOrders.any((o) => o.id == id)) return;
+    state = state.copyWith(
+      historyOrders: [
+        for (final o in state.historyOrders)
+          if (o.id != id) o,
+      ],
+    );
+  }
+
   Future<void> fetchTrips() async {
     // Runs from a microtask in build(), so the provider may already be gone.
     if (!ref.mounted) return;

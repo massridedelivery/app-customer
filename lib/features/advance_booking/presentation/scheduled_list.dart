@@ -1,5 +1,7 @@
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/utils/plate_format.dart';
+import 'package:customer_app/core/widgets/driver_avatar.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_format.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_slots.dart';
@@ -186,6 +188,7 @@ class _BookingCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final at = ride.scheduledAt;
     final freeUntil = ride.freeCancelUntil;
+    final plate = formatPlate(ride.vehiclePlate, ride.vehicleProvince);
     final sub = [
       ?ride.vehicleName,
       '฿${fmtBaht(ride.fare)}',
@@ -235,6 +238,33 @@ class _BookingCard extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
+              // The driver who has it: photo, name, car and plate (the
+              // live screen shows them once the ride has started).
+              if (!ride.isLive && ride.hasDriver && ride.driverName != null)
+                Padding(
+                  key: Key('scheduledDriver_${ride.id}'),
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      DriverAvatar(url: ride.driverAvatarUrl, size: 28),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          [
+                            ride.driverName!,
+                            ?ride.vehicleDescription,
+                            if (plate.isNotEmpty) plate,
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption3.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (ride.note != null) ...[
                 const SizedBox(height: 4),
                 Row(

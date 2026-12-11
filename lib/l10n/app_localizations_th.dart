@@ -1782,7 +1782,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tripDetailTitle => 'รายละเอียดการเดินทาง';
 
   @override
-  String get tripNotFound => 'ไม่พบข้อมูลการจอง';
+  String get tripNotFound => 'ไม่พบรายการนี้';
 
   @override
   String get tripNoMapData => 'ไม่มีข้อมูลแผนที่';
@@ -4596,7 +4596,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get advanceStatusWaiting => 'รอคนขับ';
 
   @override
-  String get advanceStatusDriver => 'มีคนขับแล้ว';
+  String get advanceStatusDriver => 'คนขับรับงานแล้ว';
 
   @override
   String get advanceStatusSearching => 'กำลังหาคนขับ';

@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:customer_app/core/data/api_repository.dart';
 import 'package:customer_app/core/managers/providers.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_config.dart';
+import 'package:customer_app/features/advance_booking/domain/scheduled_ride.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_booking_controller.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_booking_screen.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_confirm_screen.dart';
+import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
 import 'package:customer_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:customer_app/features/auth/presentation/states/auth_state.dart';
 import 'package:customer_app/features/home/presentation/controllers/home_controller.dart';
@@ -113,6 +115,7 @@ Future<_Harness> _pump(
   Map<String, (int, Object)> answers = const {},
   Object? confirmResult,
   bool signedIn = false,
+  List<Map<String, dynamic>> booked = const [],
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -130,6 +133,9 @@ Future<_Harness> _pump(
         if (configFails) throw Exception('offline');
         return AdvanceConfig.fromJson(config);
       }),
+      scheduledRidesProvider.overrideWith(
+        (ref) async => booked.map(ScheduledRide.fromJson).toList(),
+      ),
     ],
   );
   addTearDown(c.dispose);
@@ -251,6 +257,57 @@ void main() {
     await tester.tap(find.byKey(const Key('advancePickup')));
     await tester.pumpAndSettle();
     expect(find.text('place-search'), findsOneWidget);
+  });
+
+  testWidgets('no booking yet: no tabs, only the booking form', (tester) async {
+    await _pump(tester, home: const HomeState());
+
+    expect(find.byKey(const Key('advanceTabNew')), findsNothing);
+    expect(find.byKey(const Key('advanceTabBooked')), findsNothing);
+    expect(find.byKey(const Key('advancePickup')), findsOneWidget);
+  });
+
+  testWidgets('with bookings: "งานที่จองไว้ (N)" lists them, "จองใหม่" '
+      'goes back to the form', (tester) async {
+    await _pump(
+      tester,
+      home: const HomeState(),
+      booked: [
+        {
+          'id': 'j1',
+          'status': 'PENDING',
+          'scheduled_at': '2026-11-22T00:30:00Z',
+          'pickup_address': 'บ้าน',
+          'dropoff_address': 'สนามบินสุวรรณภูมิ',
+          'fare': 240,
+        },
+        {
+          'id': 'j2',
+          'status': 'PENDING',
+          'scheduled_at': '2026-11-23T00:30:00Z',
+          'pickup_address': 'ออฟฟิศ',
+          'dropoff_address': 'บ้าน',
+          'fare': 120,
+        },
+      ],
+    );
+
+    // The form shows first.
+    expect(find.text('จองใหม่'), findsOneWidget);
+    expect(find.text('งานที่จองไว้ (2)'), findsOneWidget);
+    expect(find.byKey(const Key('advancePickup')), findsOneWidget);
+    expect(find.byKey(const Key('scheduledCard_j1')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('advanceTabBooked')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('scheduledCard_j1')), findsOneWidget);
+    expect(find.byKey(const Key('scheduledCard_j2')), findsOneWidget);
+    expect(find.byKey(const Key('advancePickup')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('advanceTabNew')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('advancePickup')), findsOneWidget);
+    expect(find.byKey(const Key('scheduledCard_j1')), findsNothing);
   });
 
   testWidgets('closed by the admin: the admin text, nothing to book', (

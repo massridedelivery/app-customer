@@ -1415,6 +1415,8 @@
   "advanceLiveBanner": "คนขับออกเดินทางแล้ว กำลังไปรับคุณ",
   "advanceListEmpty": "ยังไม่มีงานจองล่วงหน้า",
   "advanceBookNew": "จองล่วงหน้า",
+  "advanceTabNew": "จองใหม่",
+  "advanceTabBooked": "งานที่จองไว้ ({count})",
   "advanceDriverChangedBanner": "คนขับคนเดิมรับงานไม่ได้ กำลังหาคนขับใหม่ให้ · ยกเลิกได้ฟรี",
   "advanceSearchingBanner": "กำลังหาคนขับให้งานนี้",
   "advanceReschedule": "เลื่อนเวลา",

@@ -12,6 +12,8 @@ import 'package:customer_app/features/advance_booking/presentation/advance_booki
 import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_confirm_screen.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_time_sheet.dart';
+import 'package:customer_app/features/advance_booking/presentation/scheduled_list.dart';
+import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
 import 'package:customer_app/features/home/presentation/controllers/home_controller.dart';
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/features/ride_booking/presentation/vehicle_icon.dart';
@@ -34,6 +36,9 @@ class AdvanceBookingScreen extends ConsumerStatefulWidget {
 
 class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
   bool _askedTime = false;
+
+  /// "งานที่จองไว้" picked over "จองใหม่" (shown once there is a booking).
+  bool _showBooked = false;
 
   /// Opens the place search (in advance mode, so it comes back here).
   Future<void> _editRoute({required bool pickup}) async {
@@ -133,6 +138,8 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
     final state = ref.watch(advanceBookingControllerProvider);
     final fmt = advanceFormatOf(context);
     final now = DateTime.now();
+    final booked = ref.watch(scheduledRidesProvider).value?.length ?? 0;
+    final showBooked = _showBooked && booked > 0;
 
     ref.listen(advanceConfigProvider, (_, next) {
       if (next.value != null) _maybeAskTime();
@@ -151,99 +158,125 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
               day: fmt.dayOfMonth(state.scheduledAt ?? now.toUtc()),
               weekday: fmt.weekdayName(state.scheduledAt ?? now.toUtc()),
             ),
-            Expanded(
-              child: configAsync.when(
-                loading: () => const Center(child: MassLoadingM(size: 72)),
-                error: (_, _) => _Retry(
-                  text: l10n.advanceLoadFailed,
-                  onRetry: () => ref.invalidate(advanceConfigProvider),
-                ),
-                data: (config) {
-                  if (!config.enabled) return _Closed(config: config);
-                  _maybeAskTime();
-                  final at = state.scheduledAt;
-                  final selected = state.selected;
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                          children: [
-                            _ShortRoute(
-                              pickup: home.pickupAddress?.isNotEmpty == true
-                                  ? home.pickupAddress
-                                  : null,
-                              dropoff: home.dropoffAddress?.isNotEmpty == true
-                                  ? home.dropoffAddress
-                                  : null,
-                              pickupHint: l10n.advancePickupHint,
-                              dropoffHint: l10n.advanceDropoffHint,
-                              onEdit: (pickup) => _editRoute(pickup: pickup),
-                            ),
-                            const SizedBox(height: 10),
-                            if (at == null)
-                              _ChooseTime(
-                                text: l10n.advanceChooseTime,
-                                onTap: _routeReady
-                                    ? () => _pickTime(config)
-                                    : null,
-                              )
-                            else
-                              GestureDetector(
-                                key: const Key('advanceTimeBar'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => _pickTime(config),
-                                child: AdvanceWhenCard(
-                                  label: l10n.advancePickupTimeLabel,
-                                  month: fmt.monthShort(at),
-                                  day: fmt.dayOfMonth(at),
-                                  weekday: fmt.weekdayName(at),
-                                  time: fmt.clockLong(at),
-                                  fullDate: fmt.fullDate(at),
-                                  changeLabel: l10n.rideChange,
-                                  onChange: () => _pickTime(config),
-                                ),
-                              ),
-                            if (at != null &&
-                                (state.isAirport == true ||
-                                    looksLikeAirport(home.pickupAddress)))
-                              const Padding(
-                                padding: EdgeInsets.only(top: 6),
-                                child: AdvanceAirportTimeHint(),
-                              ),
-                            if (!_routeReady)
-                              _Hint(l10n.advanceChooseRouteFirst)
-                            else if (at != null) ...[
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.advanceChooseVehicle,
-                                style: AppTypography.label1.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              ..._options(context, config, state),
-                              if (selected != null &&
-                                  state.options.hasValue) ...[
-                                const SizedBox(height: 12),
-                                // No "฿0 fee" line: at launch the fee is 0.
-                                _FeeNote(
-                                  selected.type.fee > 0
-                                      ? l10n.advanceFeeNote(
-                                          fmtBaht(selected.type.fee),
-                                        )
-                                      : l10n.advancePriceLocked,
-                                ),
-                              ],
-                            ],
-                          ],
-                        ),
-                      ),
-                      _BottomButton(state: state, onNext: () => _next(config)),
-                    ],
-                  );
-                },
+            if (booked > 0)
+              _BookingTabs(
+                newLabel: l10n.advanceTabNew,
+                bookedLabel: l10n.advanceTabBooked(booked),
+                showBooked: showBooked,
+                onChanged: (v) => setState(() => _showBooked = v),
               ),
+            Expanded(
+              child: showBooked
+                  ? RefreshIndicator(
+                      color: AppColors.primary,
+                      onRefresh: () async =>
+                          ref.invalidate(scheduledRidesProvider),
+                      child: const ScheduledBookingsList(),
+                    )
+                  : configAsync.when(
+                      loading: () =>
+                          const Center(child: MassLoadingM(size: 72)),
+                      error: (_, _) => _Retry(
+                        text: l10n.advanceLoadFailed,
+                        onRetry: () => ref.invalidate(advanceConfigProvider),
+                      ),
+                      data: (config) {
+                        if (!config.enabled) return _Closed(config: config);
+                        _maybeAskTime();
+                        final at = state.scheduledAt;
+                        final selected = state.selected;
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  20,
+                                ),
+                                children: [
+                                  _ShortRoute(
+                                    pickup:
+                                        home.pickupAddress?.isNotEmpty == true
+                                        ? home.pickupAddress
+                                        : null,
+                                    dropoff:
+                                        home.dropoffAddress?.isNotEmpty == true
+                                        ? home.dropoffAddress
+                                        : null,
+                                    pickupHint: l10n.advancePickupHint,
+                                    dropoffHint: l10n.advanceDropoffHint,
+                                    onEdit: (pickup) =>
+                                        _editRoute(pickup: pickup),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  if (at == null)
+                                    _ChooseTime(
+                                      text: l10n.advanceChooseTime,
+                                      onTap: _routeReady
+                                          ? () => _pickTime(config)
+                                          : null,
+                                    )
+                                  else
+                                    GestureDetector(
+                                      key: const Key('advanceTimeBar'),
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => _pickTime(config),
+                                      child: AdvanceWhenCard(
+                                        label: l10n.advancePickupTimeLabel,
+                                        month: fmt.monthShort(at),
+                                        day: fmt.dayOfMonth(at),
+                                        weekday: fmt.weekdayName(at),
+                                        time: fmt.clockLong(at),
+                                        fullDate: fmt.fullDate(at),
+                                        changeLabel: l10n.rideChange,
+                                        onChange: () => _pickTime(config),
+                                      ),
+                                    ),
+                                  if (at != null &&
+                                      (state.isAirport == true ||
+                                          looksLikeAirport(home.pickupAddress)))
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 6),
+                                      child: AdvanceAirportTimeHint(),
+                                    ),
+                                  if (!_routeReady)
+                                    _Hint(l10n.advanceChooseRouteFirst)
+                                  else if (at != null) ...[
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      l10n.advanceChooseVehicle,
+                                      style: AppTypography.label1.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ..._options(context, config, state),
+                                    if (selected != null &&
+                                        state.options.hasValue) ...[
+                                      const SizedBox(height: 12),
+                                      // No "฿0 fee" line: at launch the fee is 0.
+                                      _FeeNote(
+                                        selected.type.fee > 0
+                                            ? l10n.advanceFeeNote(
+                                                fmtBaht(selected.type.fee),
+                                              )
+                                            : l10n.advancePriceLocked,
+                                      ),
+                                    ],
+                                  ],
+                                ],
+                              ),
+                            ),
+                            _BottomButton(
+                              state: state,
+                              onNext: () => _next(config),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -302,6 +335,68 @@ class _AdvanceBookingScreenState extends ConsumerState<AdvanceBookingScreen> {
           ),
         ];
       },
+    );
+  }
+}
+
+/// "จองใหม่ | งานที่จองไว้ (N)": a pill switch under the hero.
+class _BookingTabs extends StatelessWidget {
+  const _BookingTabs({
+    required this.newLabel,
+    required this.bookedLabel,
+    required this.showBooked,
+    required this.onChanged,
+  });
+
+  final String newLabel;
+  final String bookedLabel;
+  final bool showBooked;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(String text, bool booked, Key key) {
+      final on = showBooked == booked;
+      return Expanded(
+        child: GestureDetector(
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(booked),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            decoration: BoxDecoration(
+              color: on ? AppColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: AppTypography.label2.copyWith(
+                fontWeight: FontWeight.w600,
+                color: on ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: AppColors.foundationGrayscale100,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Row(
+          children: [
+            tab(newLabel, false, const Key('advanceTabNew')),
+            tab(bookedLabel, true, const Key('advanceTabBooked')),
+          ],
+        ),
+      ),
     );
   }
 }

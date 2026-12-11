@@ -32,7 +32,12 @@ class OrdersEmptyState extends StatelessWidget {
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          // Full width too, or the column hugs its widest child and sits on
+          // the left instead of in the middle.
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            minHeight: constraints.maxHeight,
+          ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(32, 24, 32, 24 + bottom),
             child: Column(

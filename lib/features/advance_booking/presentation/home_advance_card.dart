@@ -5,11 +5,11 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_slots.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
 import 'package:customer_app/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:customer_app/features/home/presentation/service_launch.dart';
 import 'package:customer_app/features/home/presentation/widgets/home_service_card.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Whether the home grid shows the "จองล่วงหน้า" card. A guest always sees it
 /// (the router sends them to sign in). A signed-in customer sees it once
@@ -42,28 +42,9 @@ class _HomeAdvanceBookingCardState
 
   Future<void> _open() async {
     if (_opening) return;
-    final signedIn = ref.read(authControllerProvider).isAuthenticated;
-    if (!signedIn) {
-      context.push('/advance-booking');
-      return;
-    }
     _opening = true;
     try {
-      ref.invalidate(advanceConfigProvider);
-      final config = await ref.read(advanceConfigProvider.future);
-      if (!mounted) return;
-      if (!config.enabled) {
-        await showAdvanceClosedDialog(
-          context,
-          title: config.closedTitle,
-          message: config.closedMessage,
-        );
-        return;
-      }
-      context.push('/advance-booking');
-    } catch (_) {
-      // Config unreachable: open the flow, which shows a retry.
-      if (mounted) context.push('/advance-booking');
+      await openAdvanceBooking(context, ref);
     } finally {
       _opening = false;
     }

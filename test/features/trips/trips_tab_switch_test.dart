@@ -90,6 +90,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('฿8'), findsOneWidget);
-    expect(find.text('คุณยังไม่มีประวัติการเดินทาง'), findsNothing);
+    expect(find.byKey(const Key('ordersEmptyRide')), findsNothing);
   });
 }

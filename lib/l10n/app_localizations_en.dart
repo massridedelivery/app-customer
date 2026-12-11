@@ -57,6 +57,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDeliveriesYet => 'You haven\'t sent any parcels yet.';
 
   @override
+  String get ordersEmptyAllTitle => 'No orders yet';
+
+  @override
+  String get ordersEmptyAllBody =>
+      'Rides, deliveries and food orders\nshow up here';
+
+  @override
+  String get ordersEmptyAllAction => 'Go to home';
+
+  @override
+  String get ordersEmptyRideTitle => 'No rides yet';
+
+  @override
+  String get ordersEmptyRideBody =>
+      'Take your first ride\nand it shows up here';
+
+  @override
+  String get ordersEmptyRideAction => 'Get a ride';
+
+  @override
+  String get ordersEmptyParcelTitle => 'No deliveries yet';
+
+  @override
+  String get ordersEmptyParcelBody =>
+      'Send documents or parcels\nstraight to the recipient';
+
+  @override
+  String get ordersEmptyParcelAction => 'Send a parcel';
+
+  @override
+  String get ordersEmptyFoodTitle => 'No food orders yet';
+
+  @override
+  String get ordersEmptyFoodBody =>
+      'Order from restaurants near you\ndelivered to your door';
+
+  @override
+  String get ordersEmptyFoodAction => 'Order food';
+
+  @override
+  String get ordersEmptyAdvanceBody =>
+      'Book a car ahead, lock the price\nand the driver comes on time';
+
+  @override
   String get noOrdersYet => 'You don\'t have any orders yet.';
 
   @override

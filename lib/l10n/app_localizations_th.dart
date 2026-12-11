@@ -57,6 +57,46 @@ class AppLocalizationsTh extends AppLocalizations {
   String get noDeliveriesYet => 'คุณยังไม่มีรายการส่งของ';
 
   @override
+  String get ordersEmptyAllTitle => 'ยังไม่มีคำสั่งซื้อ';
+
+  @override
+  String get ordersEmptyAllBody =>
+      'เรียกรถ ส่งของ หรือสั่งอาหาร\nรายการจะขึ้นที่นี่';
+
+  @override
+  String get ordersEmptyAllAction => 'ไปหน้าแรก';
+
+  @override
+  String get ordersEmptyRideTitle => 'ยังไม่มีการเดินทาง';
+
+  @override
+  String get ordersEmptyRideBody => 'เรียกรถครั้งแรก\nแล้วประวัติจะขึ้นที่นี่';
+
+  @override
+  String get ordersEmptyRideAction => 'เรียกรถ';
+
+  @override
+  String get ordersEmptyParcelTitle => 'ยังไม่มีรายการส่งของ';
+
+  @override
+  String get ordersEmptyParcelBody => 'ส่งเอกสารหรือพัสดุ\nถึงมือผู้รับไว';
+
+  @override
+  String get ordersEmptyParcelAction => 'ส่งของ';
+
+  @override
+  String get ordersEmptyFoodTitle => 'ยังไม่มีคำสั่งซื้ออาหาร';
+
+  @override
+  String get ordersEmptyFoodBody => 'สั่งอาหารจากร้านใกล้คุณ\nส่งถึงที่';
+
+  @override
+  String get ordersEmptyFoodAction => 'สั่งอาหาร';
+
+  @override
+  String get ordersEmptyAdvanceBody => 'นัดรถไว้ก่อน ล็อกราคา\nคนขับมาตรงเวลา';
+
+  @override
   String get noOrdersYet => 'คุณยังไม่มีคำสั่งซื้อ';
 
   @override

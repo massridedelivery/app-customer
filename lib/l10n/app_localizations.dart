@@ -194,6 +194,84 @@ abstract class AppLocalizations {
   /// **'You haven\'t sent any parcels yet.'**
   String get noDeliveriesYet;
 
+  /// No description provided for @ordersEmptyAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get ordersEmptyAllTitle;
+
+  /// No description provided for @ordersEmptyAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides, deliveries and food orders\nshow up here'**
+  String get ordersEmptyAllBody;
+
+  /// No description provided for @ordersEmptyAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get ordersEmptyAllAction;
+
+  /// No description provided for @ordersEmptyRideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides yet'**
+  String get ordersEmptyRideTitle;
+
+  /// No description provided for @ordersEmptyRideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your first ride\nand it shows up here'**
+  String get ordersEmptyRideBody;
+
+  /// No description provided for @ordersEmptyRideAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a ride'**
+  String get ordersEmptyRideAction;
+
+  /// No description provided for @ordersEmptyParcelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries yet'**
+  String get ordersEmptyParcelTitle;
+
+  /// No description provided for @ordersEmptyParcelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send documents or parcels\nstraight to the recipient'**
+  String get ordersEmptyParcelBody;
+
+  /// No description provided for @ordersEmptyParcelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a parcel'**
+  String get ordersEmptyParcelAction;
+
+  /// No description provided for @ordersEmptyFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No food orders yet'**
+  String get ordersEmptyFoodTitle;
+
+  /// No description provided for @ordersEmptyFoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Order from restaurants near you\ndelivered to your door'**
+  String get ordersEmptyFoodBody;
+
+  /// No description provided for @ordersEmptyFoodAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Order food'**
+  String get ordersEmptyFoodAction;
+
+  /// No description provided for @ordersEmptyAdvanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a car ahead, lock the price\nand the driver comes on time'**
+  String get ordersEmptyAdvanceBody;
+
   /// No description provided for @noOrdersYet.
   ///
   /// In en, this message translates to:

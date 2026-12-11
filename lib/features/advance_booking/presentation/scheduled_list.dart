@@ -6,7 +6,9 @@ import 'package:customer_app/features/advance_booking/domain/advance_slots.dart'
 import 'package:customer_app/features/advance_booking/domain/scheduled_ride.dart';
 import 'package:customer_app/features/advance_booking/presentation/advance_common.dart';
 import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
+import 'package:customer_app/features/home/presentation/service_launch.dart';
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
+import 'package:customer_app/features/trips/presentation/widgets/orders_empty_state.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,31 +74,22 @@ class ScheduledBookingsList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          final enabled = ref.watch(advanceConfigProvider).value?.enabled;
-          return ListView(
+          final empty = OrdersEmptyState(
             key: const Key('scheduledListEmpty'),
+            icon: Icons.calendar_month_rounded,
+            title: l10n.advanceListEmpty,
+            message: l10n.ordersEmptyAdvanceBody,
+            actionLabel: l10n.advanceBookNew,
+            onAction: () => openAdvanceBooking(context, ref),
+          );
+          if (!repeats) return empty;
+          return Column(
             children: [
-              if (repeats)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: _SeriesLink(),
-                ),
-              const SizedBox(height: 80),
-              Center(
-                child: Text(
-                  l10n.advanceListEmpty,
-                  style: AppTypography.body2.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _SeriesLink(),
               ),
-              if (enabled == true)
-                Center(
-                  child: TextButton(
-                    onPressed: () => context.push('/advance-booking'),
-                    child: Text(l10n.advanceBookNew),
-                  ),
-                ),
+              Expanded(child: empty),
             ],
           );
         }

@@ -9,8 +9,8 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/constants/feature_flags.dart';
 import 'package:customer_app/core/utils/promo_style.dart';
 import 'package:customer_app/features/profile/presentation/screens/promo_list_screen.dart';
-import 'package:customer_app/features/home/data/repositories/service_area_repository.dart';
 import 'package:customer_app/features/home/presentation/controllers/home_controller.dart';
+import 'package:customer_app/features/home/presentation/service_launch.dart';
 import 'package:customer_app/features/home/presentation/states/home_state.dart';
 import 'package:customer_app/features/active_orders/presentation/controllers/active_orders_controller.dart';
 import 'package:customer_app/features/home/presentation/widgets/home_loyalty_widgets.dart';
@@ -19,7 +19,6 @@ import 'package:customer_app/features/home/presentation/widgets/home_service_car
 import 'package:customer_app/features/active_orders/presentation/widgets/active_orders_banner.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:customer_app/core/widgets/app_network_image.dart';
 import 'package:customer_app/core/widgets/hero_header.dart';
@@ -51,15 +50,6 @@ double homeHeroHeight({
   final band = (screenHeight * ratio).clamp(56.0, 96.0);
   return statusPadding + kHomeSearchBarBottom + band;
 }
-
-/// Where to check the service zone: the device's GPS fix, else the pickup
-/// (a saved default place or a manual pick), else the food address. GPS can
-/// still be resolving — on iOS with approximate location `getLocation()` may
-/// not return for a while — and the check used to be skipped silently then,
-/// so the "เร็วๆ นี้ในพื้นที่ของคุณ" heads-up never showed.
-@visibleForTesting
-LatLng? zoneCheckLocation(HomeState home) =>
-    home.currentLocation ?? home.pickupLocation ?? home.foodLocation;
 
 class ServiceSelectionScreen extends ConsumerStatefulWidget {
   const ServiceSelectionScreen({
@@ -550,12 +540,7 @@ class _ServiceSelectionScreenState
             rideBadge?.text,
             rideBadge?.color,
             AppAssets.ic3dRide,
-            onTap: () => _openWithZoneCheck(
-              service: 'ride',
-              iconAsset: AppAssets.ic3dRide,
-              serviceName: l10n.homeServiceRide,
-              onAvailable: () => context.push('/ride-landing'),
-            ),
+            onTap: () => _openOnce(() => openRide(context, ref)),
           ),
           _buildServiceCard(
             context,
@@ -564,9 +549,7 @@ class _ServiceSelectionScreenState
             foodBadge?.text,
             foodBadge?.color,
             AppAssets.ic3dFood,
-            // Food ordering isn't live yet — show a "coming soon" notice instead
-            // of opening the unfinished flow.
-            onTap: () => showComingSoonDialog(context),
+            onTap: () => openFood(context),
           ),
           _buildServiceCard(
             context,
@@ -575,23 +558,7 @@ class _ServiceSelectionScreenState
             messengerBadge?.text,
             messengerBadge?.color,
             AppAssets.ic3dMessenger,
-            onTap: () => _openWithZoneCheck(
-              service: 'messenger',
-              iconAsset: AppAssets.ic3dMessenger,
-              serviceName: l10n.homeServiceParcel,
-              onAvailable: () {
-                // If a messenger order is already running, resume it instead of
-                // letting the customer start a second one.
-                final active =
-                    ref.read(activeOrdersControllerProvider).value ?? const [];
-                final ongoing = active.where((o) => o.isMessenger);
-                if (ongoing.isNotEmpty) {
-                  context.push('/messenger/tracking/${ongoing.first.id}');
-                } else {
-                  context.push('/messenger-booking');
-                }
-              },
-            ),
+            onTap: () => _openOnce(() => openMessenger(context, ref)),
           ),
           // Rides booked ahead (จองล่วงหน้า): shown while the admin has it
           // off (the card then shows their closed dialog), but not on a
@@ -603,47 +570,14 @@ class _ServiceSelectionScreenState
     );
   }
 
-  /// Zone check (SCRUM-99): when [service] isn't open at the customer's current
-  /// location, show a **heads-up** dialog — informational only, not a block.
-  /// Tapping "รับทราบ" continues into the flow ([onAvailable]) as normal. An
-  /// unknown location / error / not-yet-shipped endpoint just proceeds silently.
-  Future<void> _openWithZoneCheck({
-    required String service,
-    required String iconAsset,
-    required String serviceName,
-    required VoidCallback onAvailable,
-  }) async {
-    // Ignore taps while a card is already opening, or once another page is
-    // on top of home — otherwise a fast double tap pushes the page twice.
+  /// Opens a service (zone check included, see [openWithZoneCheck]),
+  /// ignoring taps while one is already opening or once another page is on
+  /// top of home — otherwise a fast double tap pushes the page twice.
+  Future<void> _openOnce(Future<void> Function() open) async {
     if (_openingService || ModalRoute.of(context)?.isCurrent == false) return;
     _openingService = true;
     try {
-      final loc = zoneCheckLocation(ref.read(homeControllerProvider));
-      if (loc == null) {
-        onAvailable(); // no location at all yet → don't notify
-        return;
-      }
-      final result = await ref
-          .read(serviceAreaRepositoryProvider)
-          .check(lat: loc.latitude, lng: loc.longitude, service: service);
-      if (!mounted) return;
-      if (result.available) {
-        onAvailable();
-        return;
-      }
-      final l10n = AppLocalizations.of(context)!;
-      final area = result.areaName.isNotEmpty
-          ? result.areaName
-          : l10n.homeYourArea;
-      // Out of area → notify, then continue into the flow on acknowledge.
-      await showComingSoonDialog(
-        context,
-        title: l10n.homeComingSoonInYourArea,
-        message: l10n.homeZoneComingSoonMessage(serviceName, area),
-        iconAsset: iconAsset,
-        locationLabel: l10n.homeYourLocation(area),
-      );
-      if (mounted) onAvailable(); // proceed after the heads-up
+      await open();
     } finally {
       _openingService = false;
     }

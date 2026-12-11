@@ -173,6 +173,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(homeTourReplayProvider, (_, _) => _replayCoachMarks());
+    ref.listen(homeTabRequestProvider, (_, _) {
+      if (_currentIndex != 0) setState(() => _currentIndex = 0);
+    });
     ref.listen(suggestUpdateProvider, (_, next) {
       if (next != null) offerUpdateSuggestion(context, ref);
     });

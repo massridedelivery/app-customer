@@ -13,11 +13,14 @@ import 'package:customer_app/features/advance_booking/presentation/advance_commo
 import 'package:customer_app/features/advance_booking/presentation/scheduled_list.dart';
 import 'package:customer_app/features/advance_booking/presentation/scheduled_ride_screen.dart';
 import 'package:customer_app/features/home/presentation/controllers/home_controller.dart';
+import 'package:customer_app/features/home/presentation/service_launch.dart';
+import 'package:customer_app/features/main/presentation/controllers/home_tour_controller.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:customer_app/features/messenger/domain/models/messenger_order.dart';
 import 'package:customer_app/features/messenger/presentation/controllers/messenger_history_controller.dart';
 import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:customer_app/features/trips/presentation/controllers/trips_controller.dart';
+import 'package:customer_app/features/trips/presentation/widgets/orders_empty_state.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -309,11 +312,23 @@ class _TripsListBody extends ConsumerWidget {
     if (orders.isEmpty) {
       final l10n = AppLocalizations.of(context)!;
       // "No trips" only fits rides; the food tab is about orders.
-      return Center(
-        child: Text(
-          type == HistoryType.ride ? l10n.noTripsYet : l10n.noFoodOrdersYet,
-        ),
-      );
+      return type == HistoryType.ride
+          ? OrdersEmptyState(
+              key: const Key('ordersEmptyRide'),
+              icon: Icons.directions_car_rounded,
+              title: l10n.ordersEmptyRideTitle,
+              message: l10n.ordersEmptyRideBody,
+              actionLabel: l10n.ordersEmptyRideAction,
+              onAction: () => openRide(context, ref),
+            )
+          : OrdersEmptyState(
+              key: const Key('ordersEmptyFood'),
+              icon: Icons.restaurant_rounded,
+              title: l10n.ordersEmptyFoodTitle,
+              message: l10n.ordersEmptyFoodBody,
+              actionLabel: l10n.ordersEmptyFoodAction,
+              onAction: () => openFood(context),
+            );
     }
 
     // Ongoing orders first, then the rest — preserving the API order within
@@ -619,16 +634,14 @@ class _MessengerHistoryBody extends ConsumerWidget {
           ...orders.where((o) => o.isTerminal),
         ];
         if (filtered.isEmpty) {
-          return LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: SizedBox(
-                height: constraints.maxHeight,
-                child: Center(
-                  child: Text(AppLocalizations.of(context)!.noDeliveriesYet),
-                ),
-              ),
-            ),
+          final l10n = AppLocalizations.of(context)!;
+          return OrdersEmptyState(
+            key: const Key('ordersEmptyParcel'),
+            icon: Icons.inventory_2_rounded,
+            title: l10n.ordersEmptyParcelTitle,
+            message: l10n.ordersEmptyParcelBody,
+            actionLabel: l10n.ordersEmptyParcelAction,
+            onAction: () => openMessenger(context, ref),
           );
         }
         return ListView.separated(
@@ -912,7 +925,15 @@ class _AllHistoryBody extends ConsumerWidget {
     ];
 
     if (sorted.isEmpty) {
-      return Center(child: Text(AppLocalizations.of(context)!.noOrdersYet));
+      final l10n = AppLocalizations.of(context)!;
+      return OrdersEmptyState(
+        key: const Key('ordersEmptyAll'),
+        icon: Icons.receipt_long_rounded,
+        title: l10n.ordersEmptyAllTitle,
+        message: l10n.ordersEmptyAllBody,
+        actionLabel: l10n.ordersEmptyAllAction,
+        onAction: () => ref.read(homeTabRequestProvider.notifier).request(),
+      );
     }
 
     return ListView.separated(

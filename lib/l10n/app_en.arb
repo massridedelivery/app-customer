@@ -629,7 +629,7 @@
   "tripStatusAtParcelPickup": "At parcel pickup",
   "tripStatusParcelEnRoute": "Out for delivery",
   "tripDetailTitle": "Trip details",
-  "tripNotFound": "Booking not found",
+  "tripNotFound": "This order is no longer here",
   "tripNoMapData": "No map data",
   "tripBookingDate": "Booking date",
   "tripBookingCode": "Booking ID",

@@ -22,6 +22,9 @@ class TripDetailController extends _$TripDetailController {
       final repository = ref.read(tripsRepositoryProvider);
       final details = await repository.getFoodOrderDetail(id);
       state = state.copyWith(isLoading: false, foodDetails: details);
+    } on TripNotFound {
+      // Gone: the screen says "ไม่พบรายการนี้", no retry.
+      state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
@@ -38,6 +41,9 @@ class TripDetailController extends _$TripDetailController {
       final repository = ref.read(tripsRepositoryProvider);
       final details = await repository.getRideOrderDetail(id);
       state = state.copyWith(isLoading: false, rideDetails: details);
+    } on TripNotFound {
+      // Gone: the screen says "ไม่พบรายการนี้", no retry.
+      state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }

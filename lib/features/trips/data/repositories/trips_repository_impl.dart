@@ -70,6 +70,7 @@ class TripsRepositoryImpl implements ITripsRepository {
       );
       return HistoryFoodDetails.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
+      if (e.response?.statusCode == 404) throw const TripNotFound();
       throw Exception(
         e.response?.data['message'] ?? 'Failed to fetch food order detail',
       );
@@ -84,6 +85,7 @@ class TripsRepositoryImpl implements ITripsRepository {
       final response = await _apiService.dio.get('/api/customer/jobs/$id');
       return HistoryRideDetails.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
+      if (e.response?.statusCode == 404) throw const TripNotFound();
       throw Exception(
         e.response?.data['message'] ?? 'Failed to fetch ride order detail',
       );
@@ -91,4 +93,10 @@ class TripsRepositoryImpl implements ITripsRepository {
       throw Exception(e.toString());
     }
   }
+}
+
+/// The order is gone (`404`): e.g. a cancelled ride booked ahead that the
+/// office deleted (backend v1.6.30). Not an error to retry.
+class TripNotFound implements Exception {
+  const TripNotFound();
 }

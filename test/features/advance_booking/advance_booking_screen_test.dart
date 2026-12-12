@@ -239,6 +239,29 @@ void main() {
     expect(find.text('confirm-page'), findsOneWidget);
   });
 
+  testWidgets('vehicle names are Thai, as in the ride flow', (tester) async {
+    await _pump(
+      tester,
+      answers: {
+        _optionsPath: (
+          200,
+          {
+            'options': [
+              _option('bike', 'Motorcycle (Ride Only)', 96),
+              _option('car', 'Comfort Car', 126),
+            ],
+          },
+        ),
+      },
+    );
+
+    await _takeOfferedTime(tester);
+
+    expect(find.text('มอเตอร์ไซค์ (ผู้โดยสาร)'), findsOneWidget);
+    expect(find.text('รถ Comfort'), findsOneWidget);
+    expect(find.textContaining('Motorcycle'), findsNothing);
+  });
+
   testWidgets('no route yet: asks for it first, no time sheet, no button', (
     tester,
   ) async {

@@ -834,8 +834,8 @@ class _VehicleCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                t.displayName,
-                maxLines: 1,
+                advanceVehicleName(context, t.displayName),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.label2.copyWith(
                   fontWeight: FontWeight.bold,
@@ -925,7 +925,7 @@ class _BottomButton extends StatelessWidget {
         child: AdvancePrimaryButton(
           key: const Key('advanceNext'),
           label: l10n.advanceBookVehicle(
-            option.type.displayName,
+            advanceVehicleName(context, option.type.displayName),
             fmtBaht(option.fare),
           ),
           onPressed: onNext,

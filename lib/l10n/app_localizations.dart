@@ -8670,6 +8670,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This pickup needs a pickup point: choose where the driver picks you up.'**
   String get pickupPointRequiredNotice;
+
+  /// No description provided for @orderCancelledNoCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge'**
+  String get orderCancelledNoCharge;
+
+  /// No description provided for @orderCancelledFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee ฿{amount}'**
+  String orderCancelledFee(String amount);
+
+  /// No description provided for @orderCancelledPointsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points returned to your account'**
+  String orderCancelledPointsBack(String points);
+
+  /// No description provided for @orderCancelledOriginalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Original price ฿{amount}'**
+  String orderCancelledOriginalPrice(String amount);
+
+  /// No description provided for @msgrCancelledBeforePickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled before pickup'**
+  String get msgrCancelledBeforePickup;
 }
 
 class _AppLocalizationsDelegate

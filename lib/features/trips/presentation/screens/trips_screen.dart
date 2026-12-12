@@ -1,3 +1,4 @@
+import 'package:customer_app/core/utils/address_formatter.dart';
 import 'package:customer_app/core/utils/app_dates.dart';
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/core/constants/app_assets.dart';
@@ -433,8 +434,8 @@ class _OrderListItem extends ConsumerWidget {
         order.rideDetails != null) {
       final ride = order.rideDetails!;
       title = l10n.tripTitleTo(
-        ride.pickupAddress ?? '',
-        ride.dropoffAddress ?? '',
+        tidyAddress(ride.pickupAddress ?? ''),
+        tidyAddress(ride.dropoffAddress ?? ''),
       );
     } else if (order.type.toUpperCase() == 'MART' &&
         order.foodDetails != null) {
@@ -465,13 +466,41 @@ class _OrderListItem extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppTypography.body3.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    // The price sits on the title's line so "จองอีกครั้ง" below
+                    // lines up at the card's right edge on every row, whatever
+                    // the price's width.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: AppTypography.body3.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          // A ride's list total from the backend is its bare
+                          // fare; show what the rider paid instead, as on the
+                          // trip detail.
+                          '฿${fmtBaht(order.rideDetails?.payable ?? order.totalAmount)}',
+                          style: AppTypography.body3.copyWith(
+                            fontWeight: isCancelled
+                                ? FontWeight.normal
+                                : FontWeight.bold,
+                            color: isCancelled
+                                ? AppColors.semanticGrayNeutralFgLowOnWhite
+                                : AppColors.semanticGrayNeutralFgHigh,
+                            decoration: isCancelled
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -512,20 +541,6 @@ class _OrderListItem extends ConsumerWidget {
                       ],
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Right Price
-              Text(
-                // A ride's list total from the backend is its bare fare; show
-                // what the rider paid instead, as on the trip detail.
-                '฿${fmtBaht(order.rideDetails?.payable ?? order.totalAmount)}',
-                style: AppTypography.body3.copyWith(
-                  fontWeight: isCancelled ? FontWeight.normal : FontWeight.bold,
-                  color: isCancelled
-                      ? AppColors.semanticGrayNeutralFgLowOnWhite
-                      : AppColors.semanticGrayNeutralFgHigh,
-                  decoration: isCancelled ? TextDecoration.lineThrough : null,
                 ),
               ),
             ],
@@ -689,7 +704,7 @@ class _MessengerOrderListItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final dropoff = order.dropoffAddress.isNotEmpty
-        ? order.dropoffAddress
+        ? tidyAddress(order.dropoffAddress)
         : l10n.tripParcelDropoffFallback;
     final title = l10n.tripParcelTo(dropoff);
 
@@ -709,13 +724,38 @@ class _MessengerOrderListItem extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppTypography.body3.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    // The price sits on the title's line so "จองอีกครั้ง" below
+                    // lines up at the card's right edge on every row, whatever
+                    // the price's width.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: AppTypography.body3.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '฿${fmtBaht(order.listPrice)}',
+                          style: AppTypography.body3.copyWith(
+                            fontWeight: order.isCancelled
+                                ? FontWeight.normal
+                                : FontWeight.bold,
+                            color: order.isCancelled
+                                ? AppColors.semanticGrayNeutralFgLowOnWhite
+                                : AppColors.semanticGrayNeutralFgHigh,
+                            decoration: order.isCancelled
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -754,21 +794,6 @@ class _MessengerOrderListItem extends ConsumerWidget {
                       ],
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '฿${fmtBaht(order.listPrice)}',
-                style: AppTypography.body3.copyWith(
-                  fontWeight: order.isCancelled
-                      ? FontWeight.normal
-                      : FontWeight.bold,
-                  color: order.isCancelled
-                      ? AppColors.semanticGrayNeutralFgLowOnWhite
-                      : AppColors.semanticGrayNeutralFgHigh,
-                  decoration: order.isCancelled
-                      ? TextDecoration.lineThrough
-                      : null,
                 ),
               ),
             ],

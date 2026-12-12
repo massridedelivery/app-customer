@@ -586,9 +586,13 @@ class _MessengerBookingScreenState
                       tier.surchargeThb > 0
                           ? '+฿${tier.surchargeThb}'
                           : _l10n.msgrFree,
+                      // Green reads as a saving: keep it for "ฟรี" only —
+                      // an extra charge is plain text, as the fare is.
                       style: AppTypography.caption4.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.foundationGreen500,
+                        color: tier.surchargeThb > 0
+                            ? AppColors.textPrimary
+                            : AppColors.foundationGreen500,
                       ),
                     ),
                   ),

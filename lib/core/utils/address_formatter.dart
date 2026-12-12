@@ -44,6 +44,15 @@ String? placemarkLabel(geocoding.Placemark p) {
   return label.isEmpty ? null : label;
 }
 
+/// A stored address made fit to show: orders saved while the current-location
+/// label could end in a dangling comma ("14,") still carry it, so strip stray
+/// commas and blanks at either end and empty parts in between.
+String tidyAddress(String address) => address
+    .split(',')
+    .map((part) => part.trim())
+    .where((part) => part.isNotEmpty)
+    .join(', ');
+
 bool _opensWith(String longer, String shorter) =>
     longer.toLowerCase().startsWith(shorter.toLowerCase());
 

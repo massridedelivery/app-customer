@@ -94,7 +94,7 @@ class _LiveFoodTrackingOrderSummaryState extends State<LiveFoodTrackingOrderSumm
               if (order != null && order.promoDiscount > 0) ...[
                 const SizedBox(height: 8),
                 _buildRow(
-                  'ส่วนลดส่วนตัว/โปรโมชั่น',
+                  'ส่วนลดส่วนตัว/โปรโมชัน',
                   '-฿${order.promoDiscount.toStringAsFixed(0)}',
                   valueColor: Colors.red,
                 ),

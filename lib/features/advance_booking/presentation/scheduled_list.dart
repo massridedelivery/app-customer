@@ -190,7 +190,7 @@ class _BookingCard extends StatelessWidget {
     final freeUntil = ride.freeCancelUntil;
     final plate = formatPlate(ride.vehiclePlate, ride.vehicleProvince);
     final sub = [
-      ?ride.vehicleName,
+      if (ride.vehicleName case final name?) advanceVehicleName(context, name),
       '฿${fmtBaht(ride.fare)}',
       if (freeUntil != null &&
           !freeUntil.isAfter(now.toUtc()) &&

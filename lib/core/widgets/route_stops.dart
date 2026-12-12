@@ -2,6 +2,7 @@ import 'package:customer_app/core/constants/app_assets.dart';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_icons.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/utils/address_formatter.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -99,7 +100,8 @@ class RouteStops extends StatelessWidget {
         height: pinSize,
       );
 
-  Widget _stop(String label, String? address) {
+  Widget _stop(String label, String? rawAddress) {
+    final address = rawAddress == null ? null : tidyAddress(rawAddress);
     final hasAddress = address != null && address.isNotEmpty;
     final textStyle = addressStyle ??
         AppTypography.caption4.copyWith(

@@ -300,7 +300,7 @@ class _AdvanceTimeSheetState extends State<AdvanceTimeSheet> {
                 ),
                 child: Text(
                   l10n.advanceVehicleLeadNote(
-                    vehicle!.displayName,
+                    advanceVehicleName(context, vehicle!.displayName),
                     advanceLeadText(l10n, vehicle.minLeadMinutes),
                     fmt.when(vehicleEarliest, now: _now),
                   ),

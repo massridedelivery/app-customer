@@ -1658,5 +1658,13 @@
   "pickupPointListHelp": "This pickup is inside {venue}. Choose where the driver picks you up.",
   "@pickupPointListHelp": {"placeholders": {"venue": {"type": "String"}}},
   "pickupPointRepriced": "Pickup moved: check the price again before you book",
-  "pickupPointRequiredNotice": "This pickup needs a pickup point: choose where the driver picks you up."
+  "pickupPointRequiredNotice": "This pickup needs a pickup point: choose where the driver picks you up.",
+  "orderCancelledNoCharge": "No charge",
+  "orderCancelledFee": "Cancellation fee ฿{amount}",
+  "@orderCancelledFee": {"placeholders": {"amount": {"type": "String"}}},
+  "orderCancelledPointsBack": "{points} points returned to your account",
+  "@orderCancelledPointsBack": {"placeholders": {"points": {"type": "String"}}},
+  "orderCancelledOriginalPrice": "Original price ฿{amount}",
+  "@orderCancelledOriginalPrice": {"placeholders": {"amount": {"type": "String"}}},
+  "msgrCancelledBeforePickup": "Cancelled before pickup"
 }

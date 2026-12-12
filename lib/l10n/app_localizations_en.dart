@@ -4839,4 +4839,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pickupPointRequiredNotice =>
       'This pickup needs a pickup point: choose where the driver picks you up.';
+
+  @override
+  String get orderCancelledNoCharge => 'No charge';
+
+  @override
+  String orderCancelledFee(String amount) {
+    return 'Cancellation fee ฿$amount';
+  }
+
+  @override
+  String orderCancelledPointsBack(String points) {
+    return '$points points returned to your account';
+  }
+
+  @override
+  String orderCancelledOriginalPrice(String amount) {
+    return 'Original price ฿$amount';
+  }
+
+  @override
+  String get msgrCancelledBeforePickup => 'Cancelled before pickup';
 }

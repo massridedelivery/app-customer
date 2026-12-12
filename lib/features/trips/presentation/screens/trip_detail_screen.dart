@@ -1,6 +1,7 @@
 import 'package:customer_app/features/profile/presentation/controllers/loyalty_providers.dart';
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/core/data/support_config_provider.dart';
+import 'package:customer_app/core/utils/address_formatter.dart';
 import 'package:customer_app/core/utils/app_dates.dart';
 import 'package:customer_app/core/constants/map_defaults.dart';
 import 'package:customer_app/core/utils/error_text.dart';
@@ -9,6 +10,7 @@ import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_icons.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/map_marker_providers.dart';
+import 'package:customer_app/core/widgets/cancelled_charge_card.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/core/utils/plate_format.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
@@ -233,7 +235,20 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 _buildRouteCard(state),
                 if (state.foodDetails != null)
                   _buildFoodItemsCard(state.foodDetails!),
-                _buildPaymentCard(state),
+                if (_cancelledUnpaid(state.rideDetails))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: CancelledChargeCard(
+                      originalPrice: state.rideDetails!.payable,
+                      fee: state.rideDetails!.cancellationFee ?? 0,
+                      pointsBack: state.rideDetails!.pointsUsed ?? 0,
+                    ),
+                  )
+                else
+                  _buildPaymentCard(state),
                 // Rating is ride-only and only for finished trips (food/messenger
                 // have their own review flows).
                 if (state.rideDetails != null &&
@@ -530,9 +545,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       distanceStr =
           '${ride.distanceKm?.toStringAsFixed(1) ?? '0'} ${_l10n.kmUnit}';
       durationStr = '${ride.totalDurationMin ?? '0'} ${_l10n.minUnit}';
-      pickupLocation = ride.pickupAddress ?? '';
+      pickupLocation = tidyAddress(ride.pickupAddress ?? '');
       pickupTime = AppDates.of(context).isoTime(ride.pickedUpAt ?? ride.createdAt);
-      dropoffLocation = ride.dropoffAddress ?? '';
+      dropoffLocation = tidyAddress(ride.dropoffAddress ?? '');
       dropoffTime = AppDates.of(context).isoTime(ride.completedAt ?? ride.updatedAt);
     } else if (state.foodDetails != null) {
       final food = state.foodDetails!;
@@ -541,7 +556,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       durationStr = '${food.originalEtaMin ?? '0'} ${_l10n.minUnit}';
       pickupLocation = _l10n.tripRestaurant;
       pickupTime = AppDates.of(context).isoTime(food.placedAt);
-      dropoffLocation = food.deliveryAddress ?? '';
+      dropoffLocation = tidyAddress(food.deliveryAddress ?? '');
       // Only the real delivered time — never fall back to delayQueueUntil, an
       // internal batching timestamp that isn't the customer's dropoff time.
       dropoffTime = AppDates.of(context).isoTime(food.deliveredAt);
@@ -654,6 +669,14 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       ),
     );
   }
+
+  /// A cancelled ride nobody paid for: show what it cost (its cancellation
+  /// fee, or nothing) rather than a fare breakdown. A paid one keeps the
+  /// breakdown — its charge is voided or refunded separately.
+  bool _cancelledUnpaid(HistoryRideDetails? ride) =>
+      ride != null &&
+      ride.status.toUpperCase() == 'CANCELLED' &&
+      (ride.paymentStatus ?? '').toUpperCase() != 'PAID';
 
   /// The backend's payment enum in words — never show `CASH` / `PROMPTPAY`.
   String _paymentLabel(String method) => switch (method.toUpperCase()) {

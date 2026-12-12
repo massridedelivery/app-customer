@@ -11,6 +11,7 @@ import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_icons.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/plate_format.dart';
+import 'package:customer_app/core/utils/phone_format.dart';
 import 'package:customer_app/core/utils/polyline_decoder.dart';
 import 'package:customer_app/core/widgets/cancelled_charge_card.dart';
 import 'package:customer_app/core/widgets/driver_avatar.dart';
@@ -1083,7 +1084,8 @@ class _MessengerTrackingScreenState
               AppColors.textSecondary,
               [
                 if (order.recipientName.isNotEmpty) order.recipientName,
-                if (order.recipientPhone.isNotEmpty) order.recipientPhone,
+                if (order.recipientPhone.isNotEmpty)
+                  displayThaiPhone(order.recipientPhone),
               ].join(' • '),
             ),
           ],

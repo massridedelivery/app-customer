@@ -1,6 +1,7 @@
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/features/profile/presentation/widgets/loyalty_format.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/utils/phone_format.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/core/widgets/route_stops.dart';
 import 'package:customer_app/features/messenger/data/repositories/messenger_repository_impl.dart';
@@ -123,7 +124,7 @@ class MessengerPaymentSummaryScreen extends ConsumerWidget {
                           Icons.person_outline,
                           [
                             order.recipientName,
-                            order.recipientPhone,
+                            displayThaiPhone(order.recipientPhone),
                           ].where((s) => s.isNotEmpty).join(' • '),
                         ),
                       ],

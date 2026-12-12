@@ -84,7 +84,11 @@ void main() {
 
   test('display', () {
     expect(displayThaiPhone('+66812345678'), '081 234 5678');
-    expect(displayThaiPhone('+6621234567'), '021234567');
+    expect(displayThaiPhone('+6621234567'), '02 123 4567');
+    expect(displayThaiPhone('0812345678'), '081 234 5678');
+    expect(displayThaiPhone('021234567'), '02 123 4567');
+    expect(displayThaiPhone('053123456'), '053 123 456');
     expect(displayThaiPhone('+15551234'), '+15551234');
+    expect(displayThaiPhone('12345'), '12345');
   });
 }

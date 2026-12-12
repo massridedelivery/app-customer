@@ -28,12 +28,16 @@ String toE164Thai(String input) {
 /// A Thai number as E.164: +66 then 8–9 digits.
 bool isThaiE164(String phone) => RegExp(r'^\+66\d{8,9}$').hasMatch(phone);
 
-/// `+66812345678` → `081 234 5678` for display; other formats pass through.
-String displayThaiPhone(String e164) {
-  if (!e164.startsWith('+66')) return e164;
-  final local = '0${e164.substring(3)}';
-  if (local.length != 10) return local;
-  return '${local.substring(0, 3)} ${local.substring(3, 6)} ${local.substring(6)}';
+/// A Thai number for display, from E.164 or as typed: `+66812345678` and
+/// `0812345678` → `081 234 5678`; landlines `021234567` → `02 123 4567`,
+/// `053123456` → `053 123 456`. Anything else (foreign, short) passes through.
+String displayThaiPhone(String phone) {
+  final p = phone.trim();
+  final local = p.startsWith('+66') ? '0${p.substring(3)}' : p;
+  if (!RegExp(r'^0\d{8,9}$').hasMatch(local)) return p;
+  final head = local.length == 9 && local.startsWith('02') ? 2 : 3;
+  return '${local.substring(0, head)} '
+      '${local.substring(head, head + 3)} ${local.substring(head + 3)}';
 }
 
 /// Phone field input: drops spaces and dashes (typed or pasted), keeps digits

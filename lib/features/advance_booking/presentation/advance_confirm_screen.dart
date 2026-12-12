@@ -285,9 +285,14 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
           final airportWait =
               state.airportWaitMinutes ?? config.airportWaitMinutes;
           final freeUntil = option.freeCancelUntil;
+          // Booked less than the free-cancel window ahead, the time has
+          // already passed: it's free until a driver takes it.
+          final freePassed =
+              freeUntil != null && !freeUntil.isAfter(now.toUtc());
           final policy = advancePolicyParts(
             l10n,
-            freeCancelUntil: freeUntil == null
+            freeUntilClaimed: freePassed,
+            freeCancelUntil: freeUntil == null || freePassed
                 ? null
                 : fmt.when(freeUntil, now: now),
             lateCancelFee: option.type.lateCancelFee > 0

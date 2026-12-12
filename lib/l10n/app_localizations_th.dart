@@ -4023,6 +4023,9 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get advanceFreeCancelUntilClaimed => 'ยกเลิกฟรีจนกว่าจะมีคนขับรับงาน';
+
+  @override
   String scheduledRideLateFee(String baht) {
     return 'หลังจากนั้นเสีย ฿$baht ถ้ามีคนขับรับงานแล้ว';
   }

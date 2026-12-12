@@ -7405,6 +7405,12 @@ abstract class AppLocalizations {
   /// **'Free to cancel until {time}'**
   String scheduledRideFreeCancelUntil(String time);
 
+  /// No description provided for @advanceFreeCancelUntilClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Free to cancel until a driver takes it'**
+  String get advanceFreeCancelUntilClaimed;
+
   /// No description provided for @scheduledRideLateFee.
   ///
   /// In en, this message translates to:

@@ -281,23 +281,30 @@ class AdvanceRouteLine extends StatelessWidget {
 String advancePolicyLine(
   AppLocalizations l10n, {
   String? freeCancelUntil,
+  bool freeUntilClaimed = false,
   String? lateCancelFee,
   int? waitMinutes,
 }) => advancePolicyParts(
   l10n,
   freeCancelUntil: freeCancelUntil,
+  freeUntilClaimed: freeUntilClaimed,
   lateCancelFee: lateCancelFee,
   waitMinutes: waitMinutes,
 ).join(' · ');
 
-/// The parts of [advancePolicyLine], one per line.
+/// The parts of [advancePolicyLine], one per line. [freeUntilClaimed]: the
+/// free-until time has passed but nobody has the ride, so cancelling stays
+/// free until a driver takes it (backend: free while nobody has it).
 List<String> advancePolicyParts(
   AppLocalizations l10n, {
   String? freeCancelUntil,
+  bool freeUntilClaimed = false,
   String? lateCancelFee,
   int? waitMinutes,
 }) => [
-  if (freeCancelUntil != null)
+  if (freeUntilClaimed)
+    l10n.advanceFreeCancelUntilClaimed
+  else if (freeCancelUntil != null)
     l10n.scheduledRideFreeCancelUntil(freeCancelUntil),
   if (lateCancelFee != null) l10n.scheduledRideLateFee(lateCancelFee),
   if (waitMinutes != null && waitMinutes > 0)

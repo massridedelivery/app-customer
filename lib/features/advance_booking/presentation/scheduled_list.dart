@@ -192,7 +192,11 @@ class _BookingCard extends StatelessWidget {
     final sub = [
       ?ride.vehicleName,
       '฿${fmtBaht(ride.fare)}',
-      if (freeUntil != null)
+      if (freeUntil != null &&
+          !freeUntil.isAfter(now.toUtc()) &&
+          !ride.hasDriver)
+        l10n.advanceFreeCancelUntilClaimed
+      else if (freeUntil != null)
         l10n.scheduledRideFreeCancelUntil(fmt.clock(freeUntil)),
     ].join(' · ');
     return Material(

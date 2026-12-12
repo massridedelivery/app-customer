@@ -175,7 +175,10 @@ class _BodyState extends ConsumerState<_Body> {
               : null);
     // Still free to cancel: the free-until time leads in green, the rest
     // follows. Otherwise every rule is one grey line.
-    final freeNow = freeUntil != null && freeUntil.isAfter(now.toUtc());
+    final freeTimed = freeUntil != null && freeUntil.isAfter(now.toUtc());
+    // Past the time but nobody has it: still free until a driver takes it.
+    final freeUnclaimed = freeUntil != null && !freeTimed && !ride.hasDriver;
+    final freeNow = freeTimed || freeUnclaimed;
     final policyRest = [
       ...advancePolicyParts(
         l10n,
@@ -389,7 +392,9 @@ class _BodyState extends ConsumerState<_Body> {
                 if (freeNow || policyRest.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   _PolicyBox(
-                    free: freeNow
+                    free: freeUnclaimed
+                        ? l10n.advanceFreeCancelUntilClaimed
+                        : freeTimed
                         ? l10n.scheduledRideFreeCancelUntil(
                             fmt.when(freeUntil, now: now),
                           )

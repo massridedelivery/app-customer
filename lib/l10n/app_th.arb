@@ -1251,6 +1251,7 @@
   "scheduledRideFare": "ค่าโดยสาร ฿{baht}",
   "scheduledRideFeeIncluded": "รวมค่าบริการจองล่วงหน้า ฿{baht}",
   "scheduledRideFreeCancelUntil": "ยกเลิกฟรีถึง {time}",
+  "advanceFreeCancelUntilClaimed": "ยกเลิกฟรีจนกว่าจะมีคนขับรับงาน",
   "scheduledRideLateFee": "หลังจากนั้นเสีย ฿{baht} ถ้ามีคนขับรับงานแล้ว",
   "scheduledRideWait": "คนขับรอฟรี {minutes} นาที",
   "scheduledRideFlight": "เที่ยวบิน {flight}",

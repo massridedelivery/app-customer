@@ -207,6 +207,33 @@ void main() {
     );
   });
 
+  testWidgets('booked inside the free window, nobody has it: free until a '
+      'driver takes it, not a time already gone', (tester) async {
+    // 30 minutes away: scheduled_at − 60 min has already passed.
+    final at = DateTime.now().toUtc().add(const Duration(minutes: 30));
+    await _pump(
+      tester,
+      const ScheduledRideScreen(jobId: 'j1'),
+      jobs: [_job(scheduledAt: at.toIso8601String())],
+    );
+    expect(find.byKey(const Key('scheduledRideFreeCancel')), findsOneWidget);
+    expect(find.text('ยกเลิกฟรีจนกว่าจะมีคนขับรับงาน'), findsOneWidget);
+    expect(find.textContaining('ยกเลิกฟรีถึง'), findsNothing);
+  });
+
+  testWidgets('past the free time with a driver on it: no green box', (
+    tester,
+  ) async {
+    final at = DateTime.now().toUtc().add(const Duration(minutes: 30));
+    await _pump(
+      tester,
+      const ScheduledRideScreen(jobId: 'j1'),
+      jobs: [_job(scheduledAt: at.toIso8601String(), driverId: 'd1')],
+    );
+    expect(find.byKey(const Key('scheduledRideFreeCancel')), findsNothing);
+    expect(find.text('ยกเลิกฟรีจนกว่าจะมีคนขับรับงาน'), findsNothing);
+  });
+
   testWidgets('driver changed push: the banner', (tester) async {
     await _pump(
       tester,

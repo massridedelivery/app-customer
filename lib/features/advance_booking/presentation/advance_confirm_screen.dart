@@ -391,7 +391,12 @@ class _AdvanceConfirmScreenState extends ConsumerState<AdvanceConfirmScreen> {
                       child: Column(
                         children: [
                           _MoneyRow(
-                            l10n.advanceRideFareLabel(option.type.displayName),
+                            l10n.advanceRideFareLabel(
+                              advanceVehicleName(
+                                context,
+                                option.type.displayName,
+                              ),
+                            ),
                             option.rideFare,
                             style: label,
                           ),

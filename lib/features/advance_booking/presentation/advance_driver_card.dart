@@ -63,7 +63,11 @@ class _AdvanceDriverCardState extends ConsumerState<AdvanceDriverCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final ride = widget.ride;
-    final car = ride.vehicleDescription ?? ride.vehicleName;
+    final car =
+        ride.vehicleDescription ??
+        (ride.vehicleName == null
+            ? null
+            : advanceVehicleName(context, ride.vehicleName!));
     final plate = ride.vehiclePlate;
     final rating = ride.driverRating;
     // A refusal means the booking read may be stale too: read it again.

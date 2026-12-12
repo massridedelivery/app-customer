@@ -100,5 +100,12 @@ void main() {
       expect(placeLabel('991', '991 ถ. พระรามที่ 1'), '991 ถ. พระรามที่ 1');
     });
   });
-}
 
+  test('tidyAddress drops the dangling comma older orders carry', () {
+    expect(tidyAddress('14,'), '14');
+    expect(tidyAddress(' 14 , , Soi Ari ,'), '14, Soi Ari');
+    expect(tidyAddress('สยามพารากอน, 991 ถ. พระรามที่ 1'),
+        'สยามพารากอน, 991 ถ. พระรามที่ 1');
+    expect(tidyAddress(''), '');
+  });
+}

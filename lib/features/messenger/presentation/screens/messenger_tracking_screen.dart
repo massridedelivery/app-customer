@@ -12,6 +12,7 @@ import 'package:customer_app/core/constants/app_icons.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/plate_format.dart';
 import 'package:customer_app/core/utils/polyline_decoder.dart';
+import 'package:customer_app/core/widgets/cancelled_charge_card.dart';
 import 'package:customer_app/core/widgets/driver_avatar.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/core/widgets/route_stops.dart';
@@ -511,7 +512,19 @@ class _MessengerTrackingScreenState
           const SizedBox(height: 12),
           _buildPackageCard(order),
           const SizedBox(height: 12),
-          _buildFareCard(order),
+          // A cancelled parcel cost nothing (messenger has no cancel fee, and
+          // the points it spent come back) — say so instead of a price list.
+          // Once paid, the desk refunds it, so keep the breakdown then.
+          if (order.isCancelled && !order.isPaid)
+            CancelledChargeCard(
+              originalPrice: order.deliveryFee,
+              pointsBack: order.pointsUsed,
+              note: order.pickedUpAt.isEmpty
+                  ? _l10n.msgrCancelledBeforePickup
+                  : null,
+            )
+          else
+            _buildFareCard(order),
           // Chat opens once a driver accepts — before that there is no
           // counterparty (SCRUM-41 chat notes). The in-app call also runs
           // until 24h after delivery.

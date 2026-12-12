@@ -33,13 +33,13 @@ void main() {
   ) async {
     await tester.pumpWidget(_host('th'));
     await tester.pumpAndSettle();
-    expect(find.text('โปรโมชั่นสำหรับคุณ'), findsOneWidget);
+    expect(find.text('โปรโมชันสำหรับคุณ'), findsOneWidget);
     expect(find.text('ดูทั้งหมด'), findsOneWidget);
     expect(find.text('ลด ฿50'), findsOneWidget);
     expect(find.text('Ride promo · ขั้นต่ำ ฿100'), findsOneWidget);
     expect(find.text('ส่งฟรี'), findsOneWidget);
-    // A promo without a title falls back to "โปรโมชั่น".
-    expect(find.text('โปรโมชั่น'), findsOneWidget);
+    // A promo without a title falls back to "โปรโมชัน".
+    expect(find.text('โปรโมชัน'), findsOneWidget);
   });
 
   testWidgets('English: header, headlines and min spend are English', (

@@ -180,7 +180,7 @@ void main() {
     );
     final fare = find.byKey(const Key('scheduledRideFare'));
     expect(
-      find.descendant(of: fare, matching: find.text('Comfort Plus')),
+      find.descendant(of: fare, matching: find.text('รถ Comfort')),
       findsOneWidget,
     );
     expect(find.text('ค่าบริการจองล่วงหน้า'), findsNothing);
@@ -260,7 +260,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('scheduledRideFare')),
-        matching: find.text('Comfort'),
+        matching: find.text('รถ Comfort'),
       ),
       findsOneWidget,
     );

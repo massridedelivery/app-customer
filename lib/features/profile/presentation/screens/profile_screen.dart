@@ -553,7 +553,11 @@ class _ProfileHeader extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          phone.isNotEmpty ? phone : l10n.member,
+                          // Same shape as the phone row below
+                          // ("089 261 6445", not "+66892616445").
+                          phone.isNotEmpty
+                              ? displayThaiPhone(phone)
+                              : l10n.member,
                           style: AppTypography.body2.copyWith(
                             color: AppColors.textSecondary,
                           ),

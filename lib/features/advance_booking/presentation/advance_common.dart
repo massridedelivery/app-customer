@@ -3,6 +3,7 @@ import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_icons.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/managers/providers.dart';
+import 'package:customer_app/core/utils/vehicle_name_th.dart';
 import 'package:customer_app/core/widgets/route_stops.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_config.dart';
 import 'package:customer_app/features/advance_booking/domain/advance_format.dart';
@@ -86,6 +87,15 @@ AdvanceFormat advanceFormatOf(BuildContext context) {
 String contactOpensText(BuildContext context, DateTime opensAt) =>
     AppLocalizations.of(context)!.scheduledRideDriverContactFrom(
       advanceFormatOf(context).when(opensAt, now: DateTime.now()),
+    );
+
+/// A vehicle type's name in the app language. The advance APIs return only
+/// the English `display_name` ("Motorcycle (Ride Only)"), as the ride flow's
+/// fare estimate does, so it goes through the same mapping.
+String advanceVehicleName(BuildContext context, String displayName) =>
+    vehicleName(
+      displayName,
+      languageCode: Localizations.localeOf(context).languageCode,
     );
 
 /// "2 ชั่วโมง" / "45 นาที" for a lead time.

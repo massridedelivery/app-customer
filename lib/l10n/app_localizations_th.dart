@@ -661,7 +661,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get requestRideNow => 'เรียกมารับได้เลย';
 
   @override
-  String get promotionTitle => 'โปรโมชั่น';
+  String get promotionTitle => 'โปรโมชัน';
 
   @override
   String get enterPromoHint => 'กรอกรหัสส่วนลด';
@@ -2471,7 +2471,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'เดินทางปลอดภัยกับ MASS Ride: ฟีเจอร์ความปลอดภัยที่คุณควรรู้';
 
   @override
-  String get homePromosForYou => 'โปรโมชั่นสำหรับคุณ';
+  String get homePromosForYou => 'โปรโมชันสำหรับคุณ';
 
   @override
   String get homeRecentTrips => 'การเดินทางล่าสุด';
@@ -2754,7 +2754,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get promoTabMessenger => 'ส่งของ';
 
   @override
-  String get promoMyPromos => 'โปรโมชั่นของฉัน';
+  String get promoMyPromos => 'โปรโมชันของฉัน';
 
   @override
   String get promoLoading => 'กำลังโหลดโปรโมชัน...';
@@ -3205,11 +3205,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get serviceAreaChangeAddress => 'เปลี่ยนที่อยู่จัดส่ง';
 
   @override
-  String get marketingOptIn => 'รับข่าวสารและโปรโมชั่น';
+  String get marketingOptIn => 'รับข่าวสารและโปรโมชัน';
 
   @override
   String get marketingOptInSub =>
-      'แจ้งเตือนแคมเปญและโปรโมชั่น (สถานะออเดอร์ยังแจ้งตามปกติ)';
+      'แจ้งเตือนแคมเปญและโปรโมชัน (สถานะออเดอร์ยังแจ้งตามปกติ)';
 
   @override
   String get marketingOptInFailed =>
@@ -4438,7 +4438,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get advancePickupHint => 'จุดรับ';
 
   @override
-  String get advanceDropoffHint => 'ไปไหนดี?';
+  String get advanceDropoffHint => 'ไปที่ไหนดี?';
 
   @override
   String get advanceChooseRouteFirst => 'เลือกจุดรับและปลายทางก่อน';
@@ -4767,4 +4767,25 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get pickupPointRequiredNotice =>
       'จุดรับนี้อยู่ในพื้นที่ที่ต้องเลือกจุดรับ เลือกจุดที่คนขับจะไปรับอีกครั้ง';
+
+  @override
+  String get orderCancelledNoCharge => 'ไม่มีค่าใช้จ่าย';
+
+  @override
+  String orderCancelledFee(String amount) {
+    return 'ค่ายกเลิก ฿$amount';
+  }
+
+  @override
+  String orderCancelledPointsBack(String points) {
+    return 'คืน $points คะแนนเข้าบัญชีแล้ว';
+  }
+
+  @override
+  String orderCancelledOriginalPrice(String amount) {
+    return 'ราคาเดิม ฿$amount';
+  }
+
+  @override
+  String get msgrCancelledBeforePickup => 'ยกเลิกก่อนรับพัสดุ';
 }

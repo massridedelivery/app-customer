@@ -952,10 +952,14 @@ class _FareCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ride.vehicleName ??
-                          (vehicleType?.displayName.isNotEmpty == true
-                              ? vehicleType!.displayName
-                              : l10n.advanceTotalLabel),
+                      ride.vehicleName != null
+                          ? advanceVehicleName(context, ride.vehicleName!)
+                          : (vehicleType?.displayName.isNotEmpty == true
+                                ? advanceVehicleName(
+                                    context,
+                                    vehicleType!.displayName,
+                                  )
+                                : l10n.advanceTotalLabel),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label1.copyWith(

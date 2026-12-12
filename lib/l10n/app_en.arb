@@ -1399,6 +1399,7 @@
   "@scheduledRideFeeIncluded": {"placeholders": {"baht": {"type": "String"}}},
   "scheduledRideFreeCancelUntil": "Free to cancel until {time}",
   "@scheduledRideFreeCancelUntil": {"placeholders": {"time": {"type": "String"}}},
+  "advanceFreeCancelUntilClaimed": "Free to cancel until a driver takes it",
   "scheduledRideLateFee": "After that ฿{baht} if a driver has taken it",
   "@scheduledRideLateFee": {"placeholders": {"baht": {"type": "String"}}},
   "scheduledRideWait": "The driver waits free for {minutes} minutes",

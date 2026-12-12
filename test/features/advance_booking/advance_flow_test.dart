@@ -365,6 +365,16 @@ void main() {
       'ยกเลิกฟรีถึง 05:30 · หลังจากนั้นเสีย ฿60 ถ้ามีคนขับรับงานแล้ว · คนขับรอฟรี 10 นาที',
     );
     expect(advancePolicyLine(l10n, waitMinutes: 0), '');
+    // The time has passed but nobody has it: free until a driver takes it.
+    expect(
+      advancePolicyLine(
+        l10n,
+        freeUntilClaimed: true,
+        freeCancelUntil: '08:50',
+        waitMinutes: 10,
+      ),
+      'ยกเลิกฟรีจนกว่าจะมีคนขับรับงาน · คนขับรอฟรี 10 นาที',
+    );
   });
 
   testWidgets('confirm time card shows the time and goes back to change it', (

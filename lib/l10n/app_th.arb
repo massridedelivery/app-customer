@@ -1503,7 +1503,7 @@
   "foodEndRefundContact": "หากคุณชำระเงินล่วงหน้าแล้ว กรุณาติดต่อฝ่ายบริการลูกค้าเพื่อขอคืนเงิน",
   "foodEndNoDriverBody": "ไม่มีคนขับรับคำสั่งซื้อของคุณภายในเวลาที่กำหนด ระบบจึงยกเลิกคำสั่งซื้อนี้",
   "foodEndPromoBack": "คืนโค้ดส่วนลดกับพอยต์ที่ใช้ไปให้แล้ว",
-  "foodEndTryAnother": "คุณสามารถกลับไปเลือกซื้ออาหารจากร้านอื่นต่อได้ค่ะ",
+  "foodEndTryAnother": "คุณเลือกสั่งจากร้านอื่นต่อได้ค่ะ",
   "foodCancelChangedMind": "เปลี่ยนใจ",
   "foodCancelOrderedByMistake": "สั่งผิด",
   "foodCancelWrongAddress": "ที่อยู่ไม่ถูกต้อง",

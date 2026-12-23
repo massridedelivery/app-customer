@@ -7,7 +7,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'food_discovery_controller.g.dart';
 
-@Riverpod(keepAlive: true)
+/// The page has its own retry button. Riverpod's silent retries kept it on the
+/// spinner for over half a minute before saying anything was wrong.
+Duration? _noRetry(int retryCount, Object error) => null;
+
+@Riverpod(keepAlive: true, retry: _noRetry)
 class FoodDiscovery extends _$FoodDiscovery {
   @override
   FutureOr<HomeResponseModel> build() async {

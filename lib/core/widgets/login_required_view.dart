@@ -15,17 +15,21 @@ class LoginRequiredView extends StatelessWidget {
   /// Defaults to the localized "กรุณาเข้าสู่ระบบเพื่อใช้บริการนี้".
   final String? message;
 
+  /// The ground behind the card.
+  final Color background;
+
   const LoginRequiredView({
     super.key,
     this.title,
     this.message,
+    this.background = AppColors.foundationGrayscale100,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      color: AppColors.foundationGrayscale100,
+      color: background,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(20),
       child: SingleChildScrollView(

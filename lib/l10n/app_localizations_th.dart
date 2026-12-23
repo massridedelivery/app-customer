@@ -4856,8 +4856,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get foodEndPromoBack => 'คืนโค้ดส่วนลดกับพอยต์ที่ใช้ไปให้แล้ว';
 
   @override
-  String get foodEndTryAnother =>
-      'คุณสามารถกลับไปเลือกซื้ออาหารจากร้านอื่นต่อได้ค่ะ';
+  String get foodEndTryAnother => 'คุณเลือกสั่งจากร้านอื่นต่อได้ค่ะ';
 
   @override
   String get foodCancelChangedMind => 'เปลี่ยนใจ';

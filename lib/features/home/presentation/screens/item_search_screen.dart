@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
+import 'package:customer_app/core/widgets/login_required_view.dart';
+import 'package:customer_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:customer_app/features/food_order/domain/models/food_models.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/food_search_controller.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
@@ -39,6 +41,10 @@ class _ItemSearchScreenState extends ConsumerState<ItemSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final searchState = ref.watch(foodSearchControllerProvider);
+    // The backend searches for signed-in customers only.
+    final signedIn = ref.watch(
+      authControllerProvider.select((s) => s.isAuthenticated),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.semanticGrayNeutralBgWhite,
@@ -70,7 +76,8 @@ class _ItemSearchScreenState extends ConsumerState<ItemSearchScreen> {
                   ),
                   child: TextField(
                     controller: _searchController,
-                    autofocus: true,
+                    enabled: signedIn,
+                    autofocus: signedIn,
                     onChanged: _onSearchChanged,
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
@@ -111,7 +118,9 @@ class _ItemSearchScreenState extends ConsumerState<ItemSearchScreen> {
           ),
         ),
       ),
-      body: _buildBody(searchState),
+      body: signedIn
+          ? _buildBody(searchState)
+          : const LoginRequiredView(background: Colors.white),
     );
   }
 

@@ -3,6 +3,8 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/constants/feature_flags.dart';
 import 'package:customer_app/core/widgets/async_state_view.dart';
 import 'package:customer_app/core/widgets/hero_header.dart';
+import 'package:customer_app/core/widgets/login_required_view.dart';
+import 'package:customer_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:customer_app/features/food_delivery/presentation/controllers/food_discovery_controller.dart';
 import 'package:customer_app/features/food_delivery/presentation/widgets/popular_categories_widget.dart';
 import 'package:customer_app/features/food_delivery/presentation/widgets/quick_promos_widget.dart';
@@ -32,6 +34,21 @@ class _FoodDeliveryScreenState extends ConsumerState<FoodDeliveryScreen> {
     // The cart is intentionally NOT watched here: a cart edit must not rebuild
     // this whole CustomScrollView + restaurant feed. The floating cart bar
     // (_FoodCartBar) watches the cart in isolation and rebuilds by itself.
+    // The backend lists restaurants to signed-in customers only.
+    final signedIn = ref.watch(
+      authControllerProvider.select((s) => s.isAuthenticated),
+    );
+    if (!signedIn) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            _buildFoodHero(context),
+            const Expanded(child: LoginRequiredView(background: Colors.white)),
+          ],
+        ),
+      );
+    }
     final discoveryState = ref.watch(foodDiscoveryProvider);
 
     return Scaffold(

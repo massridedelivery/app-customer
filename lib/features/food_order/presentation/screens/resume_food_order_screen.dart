@@ -3,6 +3,7 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/features/active_orders/presentation/controllers/active_orders_controller.dart';
 import 'package:customer_app/features/food_order/data/repositories/food_order_repository_impl.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/food_cancel_sheet.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/resume_empty_state.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/resume_order_card.dart';
 import 'package:flutter/material.dart';
@@ -20,30 +21,17 @@ class _ResumeFoodOrderScreenState extends ConsumerState<ResumeFoodOrderScreen> {
   bool _isCancelling = false;
 
   Future<void> _cancelOrder(String orderId) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('ยกเลิกคำสั่งซื้อ', style: AppTypography.heading4),
-        content: const Text('คุณแน่ใจหรือไม่ว่าต้องการยกเลิกคำสั่งซื้อนี้?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('ไม่ใช่', style: TextStyle(color: Colors.grey)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('ใช่, ยกเลิกเลย', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true || !mounted) return;
+    final choice = await showFoodCancelSheet(context);
+    if (choice == null || !mounted) return;
 
     setState(() => _isCancelling = true);
     try {
       final repo = ref.read(foodOrderRepositoryProvider);
-      await repo.cancelOrder(orderId);
+      await repo.cancelOrder(
+        orderId,
+        reason: choice.reason,
+        note: choice.note,
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

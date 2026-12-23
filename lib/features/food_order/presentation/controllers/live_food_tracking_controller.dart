@@ -99,6 +99,14 @@ class LiveFoodTrackingController extends _$LiveFoodTrackingController {
     });
   }
 
+  /// Reads the order again now: a countdown ran out, and what that means is the
+  /// backend's to say.
+  void refresh() {
+    final id = state.orderId;
+    if (id == null || _isTerminalStatus(state.orderStatus)) return;
+    _loadOrderDetail(id);
+  }
+
   void _stopPolling() {
     _pollingTimer?.cancel();
     _pollingTimer = null;
@@ -136,6 +144,11 @@ class LiveFoodTrackingController extends _$LiveFoodTrackingController {
   /// means no rider, whoever the screen showed until now.
   void _applyRead(FoodOrderModel order, LatLng? restaurantLocation) {
     final status = order.status.toUpperCase();
+    // An order that is over doesn't start again: this is an older read.
+    if (_isTerminalStatus(state.orderStatus) && !_isTerminalStatus(status)) {
+      state = state.copyWith(isLoading: false);
+      return;
+    }
     final driverId = status == externallyDispatched ? null : order.driverId;
     final hasDriver = driverId != null && driverId.isNotEmpty;
     final sameDriver = hasDriver && driverId == state.driverId;
@@ -347,8 +360,9 @@ class LiveFoodTrackingController extends _$LiveFoodTrackingController {
     }
 
     _afterStatus(status);
-    // Ended before the first read came back: its details are only in REST.
-    if (order == null && _isTerminalStatus(status)) {
+    // Polling has stopped, and the time it was delivered (or what happens to
+    // the money) is only in REST.
+    if (_isTerminalStatus(status)) {
       _loadOrderDetail(state.orderId!);
     }
   }

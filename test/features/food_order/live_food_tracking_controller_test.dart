@@ -290,6 +290,34 @@ void main() {
     expect(o.paymentMethod, 'PROMPTPAY');
   });
 
+  test('delivered: read once more for its times and photo', () async {
+    await start(_order(status: 'DRIVER_PICKED_UP', driver: 'A'));
+    repo.order = _order(
+      status: 'DELIVERED',
+      driver: 'A',
+      more: {
+        'delivered_at': '2026-12-23T05:38:00Z',
+        'delivery_proof_key': 'delivery_proof/a.jpg',
+      },
+    );
+    await send({'type': 'order_delivered', 'status': 'DELIVERED'});
+    expect(state().order!.deliveredAt, '2026-12-23T05:38:00Z');
+    expect(state().order!.deliveryProofKey, 'delivery_proof/a.jpg');
+  });
+
+  test('an older read does not start an ended order again', () async {
+    await start(_order(status: 'PLACED'));
+    await send({
+      'type': 'order_cancelled',
+      'status': 'CANCELLED',
+      'cancelled_by': 'system',
+      'reason': 'restaurant_timeout',
+    });
+    // REST still says PLACED.
+    expect(state().orderStatus, 'CANCELLED');
+    expect(state().order!.cancelReason, 'restaurant_timeout');
+  });
+
   test('ORDER_CANCELLED_OOS ends it', () async {
     await start(_order());
     await send({

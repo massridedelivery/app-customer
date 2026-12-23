@@ -21,6 +21,7 @@ import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:customer_app/features/trips/presentation/controllers/trip_detail_controller.dart';
 import 'package:customer_app/features/trips/presentation/controllers/trips_controller.dart';
 import 'package:customer_app/features/trips/presentation/states/trip_detail_state.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/food_delivery_photo.dart';
 import 'package:customer_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -600,6 +601,13 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             time: dropoffTime,
             isLast: true,
           ),
+          if (state.foodDetails case final food?)
+            FoodDeliveryPhoto(
+              proofKey: food.deliveryProofKey,
+              deliveredAt: food.deliveredAt,
+              address: tidyAddress(food.deliveryAddress ?? ''),
+              margin: const EdgeInsets.only(top: 12, left: 36),
+            ),
         ],
       ),
     );

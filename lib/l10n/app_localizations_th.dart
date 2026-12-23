@@ -4880,4 +4880,97 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get foodExternalCourier => 'ออเดอร์นี้จัดส่งโดยผู้ให้บริการภายนอก';
+
+  @override
+  String get foodWaitRestaurantTitle => 'รอร้านตอบรับ';
+
+  @override
+  String get foodWaitRestaurantBody => 'ร้านกำลังดูออเดอร์ของคุณ';
+
+  @override
+  String get foodWaitPaymentTitle => 'รอการชำระเงิน';
+
+  @override
+  String get foodWaitPaymentBody => 'ชำระเงินแล้ว ระบบจะส่งออเดอร์ให้ร้าน';
+
+  @override
+  String get foodAcceptedTitle => 'ร้านรับออเดอร์แล้ว';
+
+  @override
+  String get foodAcceptedBody => 'ร้านจะเริ่มเตรียมอาหารของคุณ';
+
+  @override
+  String get foodAcceptWithin => 'รอร้านตอบรับ ภายใน';
+
+  @override
+  String get foodCheckingStatus => 'กำลังตรวจสอบสถานะ…';
+
+  @override
+  String get foodNoShowTitle => 'ไรเดอร์ถึงจุดส่งแล้ว\nแต่ติดต่อคุณไม่ได้';
+
+  @override
+  String get foodNoShowWithin => 'กรุณารับอาหารภายใน';
+
+  @override
+  String get foodNoShowNow => 'กรุณารับอาหารโดยเร็วที่สุด';
+
+  @override
+  String get foodCallRider => 'โทรหาไรเดอร์';
+
+  @override
+  String get foodCancelTitle => 'ยกเลิกออเดอร์นี้?';
+
+  @override
+  String get foodCancelHint => 'บอกเหตุผลให้เรารู้ได้ หรือข้ามไปก็ได้';
+
+  @override
+  String get foodCancelNoteHint => 'เล่าเพิ่มเติม (ไม่บังคับ)';
+
+  @override
+  String get foodCancelConfirm => 'ยืนยันยกเลิกออเดอร์';
+
+  @override
+  String get foodCancelKeep => 'ไม่ยกเลิกแล้ว';
+
+  @override
+  String get foodStepAccepted => 'รับออเดอร์';
+
+  @override
+  String get foodStepPreparing => 'เตรียมอาหาร';
+
+  @override
+  String get foodStepReady => 'อาหารเสร็จ';
+
+  @override
+  String get foodStepDelivery => 'จัดส่ง';
+
+  @override
+  String get foodStepPickedUp => 'ไรเดอร์รับ';
+
+  @override
+  String get foodStepArrive => 'ถึงคุณ';
+
+  @override
+  String foodStepAround(String time) {
+    return 'ราว $time';
+  }
+
+  @override
+  String get foodPhotoTitle => 'รูปตอนส่งอาหาร';
+
+  @override
+  String get foodPhotoOpen => 'แตะเพื่อดูรูปใหญ่';
+
+  @override
+  String get foodPhotoRetry => 'โหลดรูปไม่สำเร็จ แตะเพื่อลองใหม่';
+
+  @override
+  String foodPhotoDeliveredAt(String time) {
+    return 'ส่งเมื่อ $time';
+  }
+
+  @override
+  String foodPhotoBy(String name) {
+    return 'ส่งโดย $name';
+  }
 }

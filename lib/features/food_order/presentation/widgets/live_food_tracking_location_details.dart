@@ -5,6 +5,7 @@ import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_icons.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/live_food_tracking_controller.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/food_delivery_photo.dart';
 
 class LiveFoodTrackingLocationDetails extends ConsumerWidget {
   const LiveFoodTrackingLocationDetails({super.key});
@@ -101,6 +102,14 @@ class LiveFoodTrackingLocationDetails extends ConsumerWidget {
                         ),
                       ),
                     ],
+                    FoodDeliveryPhoto(
+                      proofKey: order?.deliveryProofKey,
+                      deliveredAt: order?.deliveredAt,
+                      address: order?.deliveryAddress,
+                      riderName:
+                          order?.driverInfo?.fullName ?? order?.driverName,
+                      margin: const EdgeInsets.only(top: 8),
+                    ),
                   ],
                 ),
               ),

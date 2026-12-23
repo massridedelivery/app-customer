@@ -4957,4 +4957,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get foodExternalCourier =>
       'This order is being delivered by an outside courier';
+
+  @override
+  String get foodWaitRestaurantTitle => 'Waiting for the restaurant';
+
+  @override
+  String get foodWaitRestaurantBody =>
+      'The restaurant is looking at your order';
+
+  @override
+  String get foodWaitPaymentTitle => 'Waiting for payment';
+
+  @override
+  String get foodWaitPaymentBody =>
+      'Your order goes to the restaurant once it\'s paid';
+
+  @override
+  String get foodAcceptedTitle => 'The restaurant took your order';
+
+  @override
+  String get foodAcceptedBody => 'It will start preparing your food';
+
+  @override
+  String get foodAcceptWithin => 'The restaurant answers within';
+
+  @override
+  String get foodCheckingStatus => 'Checking the status…';
+
+  @override
+  String get foodNoShowTitle => 'Your rider has arrived\nbut can\'t reach you';
+
+  @override
+  String get foodNoShowWithin => 'Please pick up your food within';
+
+  @override
+  String get foodNoShowNow => 'Please pick up your food as soon as you can';
+
+  @override
+  String get foodCallRider => 'Call the rider';
+
+  @override
+  String get foodCancelTitle => 'Cancel this order?';
+
+  @override
+  String get foodCancelHint => 'You can tell us why, or skip it';
+
+  @override
+  String get foodCancelNoteHint => 'Tell us more (optional)';
+
+  @override
+  String get foodCancelConfirm => 'Cancel the order';
+
+  @override
+  String get foodCancelKeep => 'Keep the order';
+
+  @override
+  String get foodStepAccepted => 'Accepted';
+
+  @override
+  String get foodStepPreparing => 'Preparing';
+
+  @override
+  String get foodStepReady => 'Food ready';
+
+  @override
+  String get foodStepDelivery => 'Delivery';
+
+  @override
+  String get foodStepPickedUp => 'Picked up';
+
+  @override
+  String get foodStepArrive => 'Arrived';
+
+  @override
+  String foodStepAround(String time) {
+    return '~$time';
+  }
+
+  @override
+  String get foodPhotoTitle => 'Delivery photo';
+
+  @override
+  String get foodPhotoOpen => 'Tap to enlarge';
+
+  @override
+  String get foodPhotoRetry => 'Couldn\'t load the photo. Tap to try again';
+
+  @override
+  String foodPhotoDeliveredAt(String time) {
+    return 'Delivered at $time';
+  }
+
+  @override
+  String foodPhotoBy(String name) {
+    return 'Delivered by $name';
+  }
 }

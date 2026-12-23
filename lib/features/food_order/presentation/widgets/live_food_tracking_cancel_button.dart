@@ -4,6 +4,7 @@ import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/error/food_delivery_exception.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/live_food_tracking_controller.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/food_cancel_sheet.dart';
 
 class LiveFoodTrackingCancelButton extends ConsumerWidget {
   const LiveFoodTrackingCancelButton({super.key});
@@ -20,10 +21,12 @@ class LiveFoodTrackingCancelButton extends ConsumerWidget {
 
     return GestureDetector(
       onTap: () async {
+        final choice = await showFoodCancelSheet(context);
+        if (choice == null || !context.mounted) return;
         try {
           await ref
               .read(liveFoodTrackingControllerProvider.notifier)
-              .cancelActiveOrder();
+              .cancelActiveOrder(reason: choice.reason, note: choice.note);
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(

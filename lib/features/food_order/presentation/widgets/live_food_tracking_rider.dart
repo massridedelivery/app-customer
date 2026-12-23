@@ -34,6 +34,13 @@ class LiveFoodTrackingRider extends ConsumerWidget {
       liveFoodTrackingControllerProvider.select((s) => s.driverId != null),
     );
 
+    // The warning that the rider is at the door has its own.
+    final showContact =
+        hasDriver &&
+        !ref.watch(
+          liveFoodTrackingControllerProvider.select((s) => s.noShowWarning),
+        );
+
     final resolvedDriverName =
         order?.driverInfo?.fullName ??
         driverName ??
@@ -116,10 +123,10 @@ class LiveFoodTrackingRider extends ConsumerWidget {
               ),
             ],
           ),
-          if (hasDriver) const SizedBox(height: 16),
+          if (showContact) const SizedBox(height: 16),
           // The call goes to the rider, never the restaurant, in the app
           // (no phone number is sent any more).
-          if (hasDriver) OrderCallButton(
+          if (showContact) OrderCallButton(
             kind: CallKind.food,
             jobId: orderId,
             status: order?.status,

@@ -4788,4 +4788,96 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get msgrCancelledBeforePickup => 'ยกเลิกก่อนรับพัสดุ';
+
+  @override
+  String get foodEndCancelledTitle => 'คำสั่งซื้อนี้ถูกยกเลิกแล้ว';
+
+  @override
+  String get foodEndCancelledBody => 'รายการสั่งซื้อนี้ถูกยกเลิกเรียบร้อยแล้ว';
+
+  @override
+  String get foodEndRejectedTitle => 'ขออภัย ร้านค้าปฏิเสธคำสั่งซื้อ';
+
+  @override
+  String get foodEndNoDriverTitle => 'ไม่พบคนขับ คำสั่งซื้อถูกยกเลิก';
+
+  @override
+  String get foodEndFailedDeliveryTitle => 'ส่งอาหารไม่สำเร็จ';
+
+  @override
+  String get foodEndByCustomer => 'คุณยกเลิกออเดอร์นี้';
+
+  @override
+  String get foodEndTooBusy => 'ร้านมีออเดอร์จำนวนมาก จึงรับออเดอร์นี้ไม่ได้';
+
+  @override
+  String get foodEndClosingSoon => 'ร้านใกล้ปิดแล้ว จึงรับออเดอร์นี้ไม่ได้';
+
+  @override
+  String get foodEndOutOfStock => 'อาหารที่คุณสั่งหมด';
+
+  @override
+  String get foodEndByRestaurant => 'ร้านไม่สามารถรับออเดอร์นี้ได้';
+
+  @override
+  String get foodEndRestaurantTimeout =>
+      'ร้านไม่ได้ตอบรับออเดอร์ในเวลาที่กำหนด';
+
+  @override
+  String get foodEndNoDriver => 'ไม่พบไรเดอร์สำหรับออเดอร์นี้';
+
+  @override
+  String get foodEndPaymentFailed => 'การชำระเงินไม่สำเร็จ';
+
+  @override
+  String get foodEndCustomerNoShow =>
+      'ไรเดอร์ติดต่อคุณไม่ได้ จึงส่งอาหารไม่สำเร็จ';
+
+  @override
+  String get foodEndByAdmin => 'ผู้ดูแลระบบยกเลิกออเดอร์นี้';
+
+  @override
+  String foodEndRestaurantNote(String note) {
+    return 'ข้อความจากร้าน: $note';
+  }
+
+  @override
+  String get foodEndRefundStarted => 'หากชำระเงินแล้ว คุณจะได้รับเงินคืน';
+
+  @override
+  String get foodEndRefundContact =>
+      'หากคุณชำระเงินล่วงหน้าแล้ว กรุณาติดต่อฝ่ายบริการลูกค้าเพื่อขอคืนเงิน';
+
+  @override
+  String get foodEndNoDriverBody =>
+      'ไม่มีคนขับรับคำสั่งซื้อของคุณภายในเวลาที่กำหนด ระบบจึงยกเลิกคำสั่งซื้อนี้';
+
+  @override
+  String get foodEndPromoBack => 'คืนโค้ดส่วนลดกับพอยต์ที่ใช้ไปให้แล้ว';
+
+  @override
+  String get foodEndTryAnother =>
+      'คุณสามารถกลับไปเลือกซื้ออาหารจากร้านอื่นต่อได้ค่ะ';
+
+  @override
+  String get foodCancelChangedMind => 'เปลี่ยนใจ';
+
+  @override
+  String get foodCancelOrderedByMistake => 'สั่งผิด';
+
+  @override
+  String get foodCancelWrongAddress => 'ที่อยู่ไม่ถูกต้อง';
+
+  @override
+  String get foodCancelWaitTooLong => 'รอนานเกินไป';
+
+  @override
+  String get foodCancelOther => 'อื่นๆ';
+
+  @override
+  String get foodFindingNewRider =>
+      'ไรเดอร์คนเดิมไปรับอาหารไม่ได้ กำลังหาไรเดอร์คนใหม่ให้คุณ';
+
+  @override
+  String get foodExternalCourier => 'ออเดอร์นี้จัดส่งโดยผู้ให้บริการภายนอก';
 }

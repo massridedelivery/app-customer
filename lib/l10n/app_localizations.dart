@@ -8700,6 +8700,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled before pickup'**
   String get msgrCancelledBeforePickup;
+
+  /// No description provided for @foodEndCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled'**
+  String get foodEndCancelledTitle;
+
+  /// No description provided for @foodEndCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has been cancelled.'**
+  String get foodEndCancelledBody;
+
+  /// No description provided for @foodEndRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, the restaurant turned down your order'**
+  String get foodEndRejectedTitle;
+
+  /// No description provided for @foodEndNoDriverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No rider found, order cancelled'**
+  String get foodEndNoDriverTitle;
+
+  /// No description provided for @foodEndFailedDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery failed'**
+  String get foodEndFailedDeliveryTitle;
+
+  /// No description provided for @foodEndByCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled this order'**
+  String get foodEndByCustomer;
+
+  /// No description provided for @foodEndTooBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant is too busy to take this order'**
+  String get foodEndTooBusy;
+
+  /// No description provided for @foodEndClosingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant is closing soon and can\'t take this order'**
+  String get foodEndClosingSoon;
+
+  /// No description provided for @foodEndOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'What you ordered is sold out'**
+  String get foodEndOutOfStock;
+
+  /// No description provided for @foodEndByRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant couldn\'t take this order'**
+  String get foodEndByRestaurant;
+
+  /// No description provided for @foodEndRestaurantTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant didn\'t answer in time'**
+  String get foodEndRestaurantTimeout;
+
+  /// No description provided for @foodEndNoDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'No rider was found for this order'**
+  String get foodEndNoDriver;
+
+  /// No description provided for @foodEndPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment didn\'t go through'**
+  String get foodEndPaymentFailed;
+
+  /// No description provided for @foodEndCustomerNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider couldn\'t reach you, so the food wasn\'t delivered'**
+  String get foodEndCustomerNoShow;
+
+  /// No description provided for @foodEndByAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team cancelled this order'**
+  String get foodEndByAdmin;
+
+  /// No description provided for @foodEndRestaurantNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From the restaurant: {note}'**
+  String foodEndRestaurantNote(String note);
+
+  /// No description provided for @foodEndRefundStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'ve paid, you\'ll get your money back'**
+  String get foodEndRefundStarted;
+
+  /// No description provided for @foodEndRefundContact.
+  ///
+  /// In en, this message translates to:
+  /// **'If you paid in advance, please contact customer service for a refund'**
+  String get foodEndRefundContact;
+
+  /// No description provided for @foodEndNoDriverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No rider took your order in time, so it was cancelled.'**
+  String get foodEndNoDriverBody;
+
+  /// No description provided for @foodEndPromoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'The promo codes and points you used have been returned.'**
+  String get foodEndPromoBack;
+
+  /// No description provided for @foodEndTryAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go back and order from another restaurant.'**
+  String get foodEndTryAnother;
+
+  /// No description provided for @foodCancelChangedMind.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed my mind'**
+  String get foodCancelChangedMind;
+
+  /// No description provided for @foodCancelOrderedByMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered by mistake'**
+  String get foodCancelOrderedByMistake;
+
+  /// No description provided for @foodCancelWrongAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong address'**
+  String get foodCancelWrongAddress;
+
+  /// No description provided for @foodCancelWaitTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting too long'**
+  String get foodCancelWaitTooLong;
+
+  /// No description provided for @foodCancelOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get foodCancelOther;
+
+  /// No description provided for @foodFindingNewRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rider can\'t pick up the food. We\'re finding you a new one'**
+  String get foodFindingNewRider;
+
+  /// No description provided for @foodExternalCourier.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is being delivered by an outside courier'**
+  String get foodExternalCourier;
 }
 
 class _AppLocalizationsDelegate

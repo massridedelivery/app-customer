@@ -35,7 +35,16 @@ class _QuietSocket extends SocketService {
 
 /// Records the payment method each order is placed with.
 class _FoodRepo implements IFoodOrderRepository {
+  _FoodRepo({this.status = 'PLACED'});
+
   final List<String?> placedWith = [];
+
+  /// What the order reads as when the payment screen asks.
+  final String status;
+
+  @override
+  Future<FoodOrderModel> getOrderDetail(String id) async =>
+      FoodOrderModel(id: id, status: status);
 
   @override
   Future<FoodOrderModel> placeOrder({
@@ -248,6 +257,7 @@ void main() {
         ),
         [
           paymentRepositoryProvider.overrideWithValue(_FailingPaymentRepo()),
+          foodOrderRepositoryProvider.overrideWithValue(_FoodRepo()),
           socketServiceProvider.overrideWithValue(
             _QuietSocket(TokenStorage(prefs)),
           ),
@@ -260,6 +270,38 @@ void main() {
       // The app-bar back button (the system back takes the same path).
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      expect(find.textContaining('at $tracking'), findsOneWidget);
+    });
+
+    testWidgets('an order that has ended goes to it, with no other try', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      const tracking = '/food-order/tracking/order-1';
+      await _pumpApp(
+        tester,
+        _router(
+          '/payment/promptpay',
+          extra: {
+            'real': true,
+            'orderId': 'order-1',
+            'onPaidRoute': tracking,
+            'exitRoute': tracking,
+          },
+        ),
+        [
+          paymentRepositoryProvider.overrideWithValue(_FailingPaymentRepo()),
+          foodOrderRepositoryProvider.overrideWithValue(
+            _FoodRepo(status: 'CANCELLED'),
+          ),
+          socketServiceProvider.overrideWithValue(
+            _QuietSocket(TokenStorage(prefs)),
+          ),
+        ],
+      );
+
+      expect(find.text('สร้าง QR ไม่สำเร็จ'), findsNothing);
       expect(find.textContaining('at $tracking'), findsOneWidget);
     });
   });

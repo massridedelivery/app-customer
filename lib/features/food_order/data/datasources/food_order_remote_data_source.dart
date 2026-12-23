@@ -42,7 +42,8 @@ abstract interface class FoodOrderRemoteDataSource {
   });
   Future<RemoteCart> getCart();
   Future<FoodOrderModel> getOrderDetail(String id);
-  Future<void> cancelOrder(String id);
+  Future<void> cancelOrder(String id, {String? reason, String? note});
+  Future<String> getMediaViewUrl(String key);
   Future<FoodOrderReviewResponseModel> submitReview({
     required String orderId,
     required int rating,
@@ -228,8 +229,24 @@ class FoodOrderRemoteDataSourceImpl implements FoodOrderRemoteDataSource {
   }
 
   @override
-  Future<void> cancelOrder(String id) async {
-    await _apiService.dio.post('/api/food/customer/orders/$id/cancel');
+  Future<void> cancelOrder(String id, {String? reason, String? note}) async {
+    final body = <String, dynamic>{
+      if (reason != null && reason.isNotEmpty) 'reason': reason,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    };
+    await _apiService.dio.post(
+      '/api/food/customer/orders/$id/cancel',
+      data: body.isEmpty ? null : body,
+    );
+  }
+
+  @override
+  Future<String> getMediaViewUrl(String key) async {
+    final response = await _apiService.dio.get(
+      '/api/media/view',
+      queryParameters: {'key': key},
+    );
+    return (response.data as Map<String, dynamic>)['view_url'] as String;
   }
 
   @override

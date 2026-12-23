@@ -29,7 +29,15 @@ class LiveFoodTrackingRider extends ConsumerWidget {
       liveFoodTrackingControllerProvider.select((s) => s.vehiclePlate),
     );
 
-    final resolvedDriverName = order?.driverInfo?.fullName ?? driverName ?? 'กำลังค้นหาคนขับ';
+    // Nobody has the order (yet, or any more): no one to rate, call or chat to.
+    final hasDriver = ref.watch(
+      liveFoodTrackingControllerProvider.select((s) => s.driverId != null),
+    );
+
+    final resolvedDriverName =
+        order?.driverInfo?.fullName ??
+        driverName ??
+        (hasDriver ? 'คนขับของคุณ' : 'กำลังค้นหาคนขับ');
     final resolvedVehiclePlate = order?.driverInfo?.vehiclePlate ?? vehiclePlate;
     final rating = order?.driverInfo?.rating != null 
         ? order!.driverInfo!.rating!.toStringAsFixed(1)
@@ -77,8 +85,8 @@ class LiveFoodTrackingRider extends ConsumerWidget {
                       resolvedDriverName,
                       style: AppTypography.label2,
                     ),
-                    const SizedBox(height: 2),
-                    Row(
+                    if (hasDriver) const SizedBox(height: 2),
+                    if (hasDriver) Row(
                       children: [
                         Text(
                           rating,
@@ -108,10 +116,10 @@ class LiveFoodTrackingRider extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          if (hasDriver) const SizedBox(height: 16),
           // The call goes to the rider, never the restaurant, in the app
           // (no phone number is sent any more).
-          OrderCallButton(
+          if (hasDriver) OrderCallButton(
             kind: CallKind.food,
             jobId: orderId,
             status: order?.status,

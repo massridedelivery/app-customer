@@ -15,6 +15,10 @@ abstract class PromptPayState with _$PromptPayState {
     // Shown above the QR after the backend voided the previous intent because
     // the amount changed (waiting time / tolls) and a new one was issued.
     String? notice,
+    // The food order being paid for is over (its payment failed or ran out of
+    // time, or it was cancelled): there is nothing left to pay, so no other
+    // try is offered. The screen goes to the order, which says why.
+    @Default(false) bool orderEnded,
   }) = _PromptPayState;
 
   PaymentIntentStatus get status =>

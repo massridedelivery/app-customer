@@ -91,6 +91,15 @@ class _PromptPayQrScreenState extends ConsumerState<PromptPayQrScreen> {
       }
     });
 
+    // The order ended while it was being paid for (see the controller): no
+    // other try, the order's own screen says what happened.
+    ref.listen(promptPayControllerProvider.select((s) => s.orderEnded), (
+      prev,
+      ended,
+    ) {
+      if (ended == true) _leave();
+    });
+
     // The intent is voided and couldn't be replaced (the controller re-issues
     // one when only the amount changed): the trip went cash, was cancelled or
     // is paid another way. Close the QR screen so the customer is back on the

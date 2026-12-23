@@ -41,7 +41,13 @@ abstract interface class IFoodOrderRepository {
   /// there is none.
   Future<RemoteCart> getCart();
   Future<FoodOrderModel> getOrderDetail(String id);
-  Future<void> cancelOrder(String id);
+  /// POST /api/food/customer/orders/:id/cancel. [reason] is a
+  /// [FoodCancelReason] code; with neither, no body is sent.
+  Future<void> cancelOrder(String id, {String? reason, String? note});
+
+  /// GET /api/media/view — a link to a private file, valid for 5 minutes: ask
+  /// again each time it is opened, never keep it.
+  Future<String> getMediaViewUrl(String key);
   Future<FoodOrderReviewResponseModel> submitReview({
     required String orderId,
     required int rating,

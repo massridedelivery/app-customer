@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:customer_app/core/services/socket_service.dart';
+import 'package:customer_app/features/food_order/data/repositories/food_order_repository_impl.dart';
 import 'package:customer_app/features/payment/data/repositories/payment_repository_impl.dart';
 import 'package:customer_app/features/payment/domain/models/payment_intent.dart';
 import 'package:customer_app/features/payment/presentation/states/promptpay_state.dart';
+import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -167,6 +169,12 @@ class PromptPayController extends _$PromptPayController {
             : await repo.getIntentByOrder(orderId!);
         if (again == null) rethrow;
         intent = again;
+        // The one it fell back to is the one that didn't go through.
+        if (intent.status == PaymentIntentStatus.failed ||
+            intent.status == PaymentIntentStatus.expired) {
+          await _settleUnpaid(intent);
+          return;
+        }
       }
 
       _expiresAt = DateTime.tryParse(intent.expiresAt ?? '');
@@ -181,13 +189,65 @@ class PromptPayController extends _$PromptPayController {
         _startTicker();
       }
     } catch (e) {
-      state = state.copyWith(isCreating: false, error: e.toString());
+      // POST /api/payment/intent answers 400 for an order that has ended.
+      final ended = await _hasOrderEnded();
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isCreating: false,
+        error: e.toString(),
+        orderEnded: ended,
+      );
     }
+  }
+
+  /// Reads the order again: when its online payment fails or runs out of time
+  /// the backend cancels it without a frame or a push. False for a ride, and
+  /// when the read fails (the customer can still try).
+  Future<bool> _hasOrderEnded() async {
+    final orderId = _orderId;
+    if (orderId == null) return false;
+    try {
+      final order = await ref
+          .read(foodOrderRepositoryProvider)
+          .getOrderDetail(orderId);
+      return isCancelledOrderStatus(order.status);
+    } catch (e) {
+      debugPrint('PromptPay: order not read: $e');
+      return false;
+    }
+  }
+
+  /// Publishes a payment that didn't go through ([intent] FAILED or EXPIRED),
+  /// which is where the screen offers another try: only once the order is
+  /// known to be still going.
+  Future<void> _settleUnpaid(PaymentIntent intent) async {
+    _ticker?.cancel();
+    if (_orderId == null) {
+      state = state.copyWith(intent: intent);
+      return;
+    }
+    state = state.copyWith(isCreating: true);
+    final ended = await _hasOrderEnded();
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      intent: intent,
+      isCreating: false,
+      orderEnded: ended,
+    );
   }
 
   /// Discards the current intent and creates a fresh one (retry after expiry).
   Future<void> retry() async {
     if (_jobId == null && _orderId == null) return;
+    if (_orderId != null) {
+      state = state.copyWith(isCreating: true);
+      final ended = await _hasOrderEnded();
+      if (!ref.mounted) return;
+      if (ended) {
+        state = state.copyWith(isCreating: false, orderEnded: true);
+        return;
+      }
+    }
     await _start();
   }
 
@@ -212,8 +272,8 @@ class PromptPayController extends _$PromptPayController {
       // Reflect EXPIRED locally if the backend hasn't flipped it yet.
       final current = state.intent;
       if (current != null && !current.status.isTerminal) {
-        state = state.copyWith(
-          intent: current.copyWith(status: PaymentIntentStatus.expired),
+        await _settleUnpaid(
+          current.copyWith(status: PaymentIntentStatus.expired),
         );
       }
       return;
@@ -249,6 +309,11 @@ class PromptPayController extends _$PromptPayController {
       // publishing the voided one (which would close the screen as "cash").
       if (updated.status.isVoided && !_reissuedFrom.contains(updated.id)) {
         await _reissueAfterVoid(merged);
+        return;
+      }
+      if (updated.status == PaymentIntentStatus.failed ||
+          updated.status == PaymentIntentStatus.expired) {
+        await _settleUnpaid(merged);
         return;
       }
       state = state.copyWith(intent: merged);

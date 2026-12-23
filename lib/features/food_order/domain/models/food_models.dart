@@ -375,7 +375,62 @@ abstract class FoodOrderModel with _$FoodOrderModel {
     @JsonKey(name: 'eta_min') int? etaMin,
     @JsonKey(name: 'arrive_at') String? arriveAt,
     @JsonKey(name: 'distance_remaining_m') int? distanceRemainingM,
+    // Until when the restaurant has to answer. Only while PLACED, and absent
+    // when the limit is off or an online payment hasn't come in yet.
+    @JsonKey(name: 'accept_by') String? acceptBy,
+    // Who ended an undelivered order, why (a code), and their own words. Any
+    // of them can be absent: see [FoodOrderEnding].
+    @JsonKey(name: 'cancelled_by') String? cancelledBy,
+    @JsonKey(name: 'cancel_reason') String? cancelReason,
+    @JsonKey(name: 'cancel_note') String? cancelNote,
+    // When each step happened: REST only, absent for a step not reached.
+    @JsonKey(name: 'accepted_at') String? acceptedAt,
+    @JsonKey(name: 'driver_assigned_at') String? driverAssignedAt,
+    @JsonKey(name: 'preparing_at') String? preparingAt,
+    @JsonKey(name: 'ready_at') String? readyAt,
+    @JsonKey(name: 'picked_up_at') String? pickedUpAt,
+    @JsonKey(name: 'delivered_at') String? deliveredAt,
+    @JsonKey(name: 'cancelled_at') String? cancelledAt,
+    // The rider's photo of the handover: a key to ask a link for, not a URL.
+    @JsonKey(name: 'delivery_proof_key') String? deliveryProofKey,
   }) = _FoodOrderModel;
+
+  const FoodOrderModel._();
+
+  /// This order with what a socket frame's short `order` says. The frame has
+  /// no step times, food_total, delivery_fee, promo or payment status, so only
+  /// the fields it can carry are taken, and only when they are there. Its
+  /// rider is not: the tracking controller decides who has the order.
+  FoodOrderModel mergeFrame(Map<String, dynamic> json) {
+    final f = FoodOrderModel.fromJson(json);
+    bool has(String key) => json[key] != null;
+    return copyWith(
+      status: has('status') ? f.status : status,
+      totalAmount: has('total_amount') ? f.totalAmount : totalAmount,
+      paymentMethod: has('payment_method') ? f.paymentMethod : paymentMethod,
+      items: f.items.isNotEmpty ? f.items : items,
+      deliveryAddress: (f.deliveryAddress ?? '').isNotEmpty
+          ? f.deliveryAddress
+          : deliveryAddress,
+      acceptBy: f.acceptBy ?? acceptBy,
+      cancelledBy: f.cancelledBy ?? cancelledBy,
+      cancelReason: f.cancelReason ?? cancelReason,
+      cancelNote: f.cancelNote ?? cancelNote,
+      deliveryProofKey: f.deliveryProofKey ?? deliveryProofKey,
+    );
+  }
+
+  /// This order with nobody carrying it (the rider gave it back).
+  FoodOrderModel withoutDriver() => copyWith(
+    driverId: null,
+    driverName: null,
+    vehiclePlate: null,
+    driverInfo: null,
+    driverAssignedAt: null,
+    etaMin: null,
+    arriveAt: null,
+    distanceRemainingM: null,
+  );
 
   factory FoodOrderModel.fromJson(Map<String, dynamic> json) =>
       _$FoodOrderModelFromJson(json);

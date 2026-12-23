@@ -417,7 +417,7 @@ class PushNotificationService {
     final raw = (data['deeplink'] ?? data['route']) as String?;
     if (raw == null || raw.isEmpty) return null;
     if (raw == '/') return '/main';
-    return foodReceiptTarget(raw, data['type']) ?? raw;
+    return foodPushTarget(raw, data['type']) ?? raw;
   }
 
   /// Where a ride-booked-ahead or back-to-back push opens, by `data.type`
@@ -456,6 +456,18 @@ class PushNotificationService {
         return jobId == null ? null : '/live/$jobId';
     }
     return null;
+  }
+
+  /// Where a food push opens. "Your rider can't reach you" opens the tracking
+  /// screen with the warning up: its frame may have gone by while the app was
+  /// closed, and nothing in the order says so. The rest: [foodReceiptTarget].
+  @visibleForTesting
+  static String? foodPushTarget(String path, Object? type) {
+    if (type == 'customer_no_show_warning' &&
+        path.startsWith('/food-order/tracking/')) {
+      return '$path?notice=no_show';
+    }
+    return foodReceiptTarget(path, type);
   }
 
   /// `/order/receipt/{id}` is shared by food and messenger pushes. A food

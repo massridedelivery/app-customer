@@ -94,6 +94,15 @@ class _CardCheckoutScreenState extends ConsumerState<CardCheckoutScreen> {
       }
     });
 
+    // The order ended while it was being paid for (see the controller): no
+    // other try, the order's own screen says what happened.
+    ref.listen(promptPayControllerProvider.select((s) => s.orderEnded), (
+      prev,
+      ended,
+    ) {
+      if (ended == true) context.pushReplacement(_paidRoute);
+    });
+
     // Auto-open the Beam hosted page as soon as the charge_url is available.
     final chargeUrl = state.intent?.chargeUrl;
     if (chargeUrl != null && chargeUrl.isNotEmpty && !state.isTerminal) {

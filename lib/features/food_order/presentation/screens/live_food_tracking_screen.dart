@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:customer_app/core/constants/app_colors.dart';
 import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/map_marker_providers.dart';
+import 'package:customer_app/features/food_order/domain/food_order_ending.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/live_food_tracking_controller.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_map.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_rider.dart';
@@ -17,12 +18,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-enum OrderState { finding, confirming, preparing, delivery, delivered }
+enum OrderState {
+  finding,
+  confirming,
+  preparing,
+  delivery,
+  delivered,
+
+  /// Handed to an outside courier: on its way, with no rider to show.
+  external,
+}
 
 class LiveFoodTrackingScreen extends ConsumerStatefulWidget {
   final String orderId;
 
-  const LiveFoodTrackingScreen({super.key, required this.orderId});
+  /// Opened from the push that says the rider is at the door and can't reach
+  /// the customer.
+  final bool noShow;
+
+  const LiveFoodTrackingScreen({
+    super.key,
+    required this.orderId,
+    this.noShow = false,
+  });
 
   @override
   ConsumerState<LiveFoodTrackingScreen> createState() =>
@@ -37,10 +55,24 @@ class _LiveFoodTrackingScreenState
   @override
   void initState() {
     super.initState();
+    _startTracking();
+  }
+
+  @override
+  void didUpdateWidget(LiveFoodTrackingScreen old) {
+    super.didUpdateWidget(old);
+    // A push tapped while this screen is already open.
+    if (old.orderId != widget.orderId || (widget.noShow && !old.noShow)) {
+      _startTracking();
+    }
+  }
+
+  void _startTracking() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       ref
           .read(liveFoodTrackingControllerProvider.notifier)
-          .startTracking(widget.orderId);
+          .startTracking(widget.orderId, noShow: widget.noShow);
     });
   }
 
@@ -56,6 +88,17 @@ class _LiveFoodTrackingScreenState
     final isCancelled = isCancelledOrderStatus(orderStatus);
 
     if (isCancelled) {
+      final l10n = AppLocalizations.of(context)!;
+      final order = ref.watch(
+        liveFoodTrackingControllerProvider.select((s) => s.order),
+      );
+      final ending = FoodOrderEnding(
+        status: orderStatus,
+        cancelledBy: order?.cancelledBy,
+        cancelReason: order?.cancelReason,
+        cancelNote: order?.cancelNote,
+        paymentMethod: order?.paymentMethod,
+      );
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -153,30 +196,28 @@ class _LiveFoodTrackingScreenState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        noDriver
-                            ? 'ไม่พบคนขับ คำสั่งซื้อถูกยกเลิก'
-                            : orderStatus == 'RESTAURANT_REJECTED'
-                            ? 'ขออภัย ร้านค้าปฏิเสธคำสั่งซื้อ'
-                            : 'คำสั่งซื้อนี้ถูกยกเลิกแล้ว',
+                        ending.title(l10n),
                         style: AppTypography.heading3.copyWith(
                           color: AppColors.foundationRed700,
                           fontWeight: FontWeight.bold,
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        noDriver
-                            ? 'ไม่มีคนขับรับคำสั่งซื้อของคุณภายในเวลาที่กำหนด ระบบจึงยกเลิกคำสั่งซื้อนี้ และคืนโค้ดส่วนลดกับพอยต์ที่ใช้ไปให้แล้ว หากคุณชำระเงินล่วงหน้าแล้ว กรุณาติดต่อฝ่ายบริการลูกค้าเพื่อขอคืนเงิน'
-                            : orderStatus == 'RESTAURANT_REJECTED'
-                            ? 'ร้านอาหารปฏิเสธรายการสั่งซื้อนี้เนื่องจากมีเมนูบางรายการหมด หรืออยู่นอกเวลาให้บริการ คุณสามารถกลับไปเลือกซื้ออาหารจากร้านอื่นต่อได้ค่ะ'
-                            : 'รายการสั่งซื้อนี้ถูกยกเลิกเรียบร้อยแล้ว หากคุณชำระเงินล่วงหน้าแล้ว กรุณาติดต่อฝ่ายบริการลูกค้าเพื่อขอคืนเงิน',
-                        style: AppTypography.body2.copyWith(
-                          color: AppColors.semanticGrayNeutralFgLowOnGray,
-                          height: 1.5,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
+                      for (final text in [
+                        ending.body(l10n),
+                        ?ending.restaurantNote(l10n),
+                      ])
+                        if (text.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            text,
+                            style: AppTypography.body2.copyWith(
+                              color: AppColors.semanticGrayNeutralFgLowOnGray,
+                              height: 1.5,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                     ],
                   ),
                 ),
@@ -264,6 +305,9 @@ class _LiveFoodTrackingScreenState
       case 'DELIVERED':
       case 'COMPLETED':
         currentState = OrderState.delivered;
+        break;
+      case LiveFoodTrackingController.externallyDispatched:
+        currentState = OrderState.external;
         break;
       default:
         currentState = OrderState.finding;
@@ -531,6 +575,15 @@ class _LiveFoodTrackingScreenState
         title = 'จัดส่งสำเร็จ';
         subtitle = 'อาหารของคุณจัดส่งถึงที่หมายเรียบร้อยแล้ว';
         break;
+      case OrderState.external:
+        title = 'กำลังเดินทางไปยังที่หมาย';
+        subtitle = AppLocalizations.of(context)!.foodExternalCourier;
+        break;
+    }
+    if (ref.watch(
+      liveFoodTrackingControllerProvider.select((s) => s.findingNewDriver),
+    )) {
+      subtitle = AppLocalizations.of(context)!.foodFindingNewRider;
     }
 
     return Column(
@@ -557,7 +610,10 @@ class _LiveFoodTrackingScreenState
     int activeStep = -1;
     if (currentState == OrderState.confirming) activeStep = 0;
     if (currentState == OrderState.preparing) activeStep = 1;
-    if (currentState == OrderState.delivery) activeStep = 2;
+    if (currentState == OrderState.delivery ||
+        currentState == OrderState.external) {
+      activeStep = 2;
+    }
     if (currentState == OrderState.delivered) activeStep = 3;
 
     return Row(
@@ -637,6 +693,9 @@ class _LiveFoodTrackingScreenState
     } else if (currentState == OrderState.confirming) {
       bg = const Color(0xFFE8F5E9);
       icon = Icons.storefront;
+    } else if (currentState == OrderState.external) {
+      bg = const Color(0xFFE8F5E9);
+      icon = Icons.delivery_dining;
     } else {
       bg = const Color(0xFFFFF8E1);
       icon = Icons.soup_kitchen;
@@ -690,8 +749,10 @@ class _LiveFoodTrackingScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LiveFoodTrackingPayNow(orderId: widget.orderId),
-        LiveFoodTrackingRider(orderId: widget.orderId),
-        const SizedBox(height: 16),
+        if (currentState != OrderState.external) ...[
+          LiveFoodTrackingRider(orderId: widget.orderId),
+          const SizedBox(height: 16),
+        ],
         const LiveFoodTrackingLocationDetails(),
         const SizedBox(height: 16),
         LiveFoodTrackingOrderSummary(currentState: currentState),

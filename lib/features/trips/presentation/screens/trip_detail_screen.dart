@@ -16,6 +16,7 @@ import 'package:customer_app/core/utils/plate_format.dart';
 import 'package:customer_app/features/call/domain/call_models.dart';
 import 'package:customer_app/features/call/presentation/order_call_button.dart';
 import 'package:customer_app/features/live_ride/presentation/controllers/rating_controller.dart';
+import 'package:customer_app/features/food_order/domain/food_order_ending.dart';
 import 'package:customer_app/features/trips/domain/models/history_order.dart';
 import 'package:customer_app/features/trips/presentation/controllers/trip_detail_controller.dart';
 import 'package:customer_app/features/trips/presentation/controllers/trips_controller.dart';
@@ -232,6 +233,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 _buildBookingCode(state),
                 if (state.rideDetails?.driverInfo != null)
                   _buildDriverCard(state.rideDetails!.driverInfo!),
+                if (state.foodDetails != null &&
+                    isCancelledOrderStatus(state.foodDetails!.status))
+                  _buildFoodEndingCard(state.foodDetails!),
                 _buildRouteCard(state),
                 if (state.foodDetails != null)
                   _buildFoodItemsCard(state.foodDetails!),
@@ -596,6 +600,46 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             time: dropoffTime,
             isLast: true,
           ),
+        ],
+      ),
+    );
+  }
+
+  /// A food order that ended undelivered: who ended it, why, and what happens
+  /// to the money, in the words the tracking screen used.
+  Widget _buildFoodEndingCard(HistoryFoodDetails food) {
+    final ending = FoodOrderEnding(
+      status: food.status,
+      cancelledBy: food.cancelledBy,
+      cancelReason: food.cancelReason,
+      cancelNote: food.cancelNote,
+      paymentMethod: food.paymentMethod ?? 'CASH',
+    );
+    return _buildThemeCard(
+      child: Column(
+        key: const Key('foodEndingCard'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            ending.title(_l10n),
+            style: AppTypography.body2.copyWith(
+              color: AppColors.foundationRed700,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          for (final text in [
+            ending.body(_l10n),
+            ?ending.restaurantNote(_l10n),
+          ])
+            if (text.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                text,
+                style: AppTypography.caption4.copyWith(
+                  color: AppColors.semanticGrayNeutralFgMidOnWhite,
+                ),
+              ),
+            ],
         ],
       ),
     );

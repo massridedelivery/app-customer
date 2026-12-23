@@ -150,11 +150,22 @@ class FoodOrderRepositoryImpl implements IFoodOrderRepository {
   }
 
   @override
-  Future<void> cancelOrder(String id) async {
+  Future<void> cancelOrder(String id, {String? reason, String? note}) async {
     try {
-      await _dataSource.cancelOrder(id);
+      await _dataSource.cancelOrder(id, reason: reason, note: note);
     } on DioException catch (e) {
       throw mapDioErrorToException(e, 'Failed to cancel order');
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<String> getMediaViewUrl(String key) async {
+    try {
+      return await _dataSource.getMediaViewUrl(key);
+    } on DioException catch (e) {
+      throw mapDioErrorToException(e, 'Failed to load photo');
     } catch (e) {
       throw ServerException(e.toString());
     }

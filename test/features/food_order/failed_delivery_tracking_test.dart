@@ -15,7 +15,7 @@ class _FakeTracking extends LiveFoodTrackingController {
   LiveFoodTrackingState build() => initial;
 
   @override
-  void startTracking(String orderId) {}
+  void startTracking(String orderId, {bool noShow = false}) {}
 }
 
 /// A food order whose delivery failed (FAILED_DELIVERY) is over: backend
@@ -45,7 +45,8 @@ void main() {
 
   testWidgets('FAILED_DELIVERY shows the order as ended', (tester) async {
     await pump(tester, 'FAILED_DELIVERY');
-    expect(find.text('คำสั่งซื้อนี้ถูกยกเลิกแล้ว'), findsOneWidget);
+    expect(find.text('ส่งอาหารไม่สำเร็จ'), findsOneWidget);
+    expect(find.textContaining('คืนเงิน'), findsNothing);
   });
 
   testWidgets('FAILED_DISPATCH still says no driver was found', (tester) async {

@@ -454,7 +454,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/food-order/tracking/:id',
         builder: (context, state) {
           final orderId = state.pathParameters['id']!;
-          return LiveFoodTrackingScreen(orderId: orderId);
+          return LiveFoodTrackingScreen(
+            orderId: orderId,
+            noShow: state.uri.queryParameters['notice'] == 'no_show',
+          );
         },
       ),
       GoRoute(

@@ -4860,4 +4860,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgrCancelledBeforePickup => 'Cancelled before pickup';
+
+  @override
+  String get foodEndCancelledTitle => 'This order was cancelled';
+
+  @override
+  String get foodEndCancelledBody => 'This order has been cancelled.';
+
+  @override
+  String get foodEndRejectedTitle =>
+      'Sorry, the restaurant turned down your order';
+
+  @override
+  String get foodEndNoDriverTitle => 'No rider found, order cancelled';
+
+  @override
+  String get foodEndFailedDeliveryTitle => 'Delivery failed';
+
+  @override
+  String get foodEndByCustomer => 'You cancelled this order';
+
+  @override
+  String get foodEndTooBusy => 'The restaurant is too busy to take this order';
+
+  @override
+  String get foodEndClosingSoon =>
+      'The restaurant is closing soon and can\'t take this order';
+
+  @override
+  String get foodEndOutOfStock => 'What you ordered is sold out';
+
+  @override
+  String get foodEndByRestaurant => 'The restaurant couldn\'t take this order';
+
+  @override
+  String get foodEndRestaurantTimeout =>
+      'The restaurant didn\'t answer in time';
+
+  @override
+  String get foodEndNoDriver => 'No rider was found for this order';
+
+  @override
+  String get foodEndPaymentFailed => 'The payment didn\'t go through';
+
+  @override
+  String get foodEndCustomerNoShow =>
+      'The rider couldn\'t reach you, so the food wasn\'t delivered';
+
+  @override
+  String get foodEndByAdmin => 'Our team cancelled this order';
+
+  @override
+  String foodEndRestaurantNote(String note) {
+    return 'From the restaurant: $note';
+  }
+
+  @override
+  String get foodEndRefundStarted =>
+      'If you\'ve paid, you\'ll get your money back';
+
+  @override
+  String get foodEndRefundContact =>
+      'If you paid in advance, please contact customer service for a refund';
+
+  @override
+  String get foodEndNoDriverBody =>
+      'No rider took your order in time, so it was cancelled.';
+
+  @override
+  String get foodEndPromoBack =>
+      'The promo codes and points you used have been returned.';
+
+  @override
+  String get foodEndTryAnother =>
+      'You can go back and order from another restaurant.';
+
+  @override
+  String get foodCancelChangedMind => 'Changed my mind';
+
+  @override
+  String get foodCancelOrderedByMistake => 'Ordered by mistake';
+
+  @override
+  String get foodCancelWrongAddress => 'Wrong address';
+
+  @override
+  String get foodCancelWaitTooLong => 'Waiting too long';
+
+  @override
+  String get foodCancelOther => 'Other';
+
+  @override
+  String get foodFindingNewRider =>
+      'Your rider can\'t pick up the food. We\'re finding you a new one';
+
+  @override
+  String get foodExternalCourier =>
+      'This order is being delivered by an outside courier';
 }

@@ -23,5 +23,12 @@ abstract class LiveFoodTrackingState with _$LiveFoodTrackingState {
     String? error,
     @Default(false) bool isLoading,
     FoodOrderModel? order,
+    // The rider left the order before picking it up and another is being
+    // looked for. Until then the order has no rider to show, call or chat with.
+    @Default(false) bool findingNewDriver,
+    // The rider is at the door and can't reach the customer. [noShowRespondBy]
+    // is only in the socket frame: null when the app was opened from the push.
+    @Default(false) bool noShowWarning,
+    DateTime? noShowRespondBy,
   }) = _LiveFoodTrackingState;
 }

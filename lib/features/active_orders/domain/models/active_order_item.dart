@@ -34,10 +34,13 @@ abstract class ActiveOrderItem with _$ActiveOrderItem {
 
   /// Already over, though the backend still lists it: a food order no driver
   /// took in time ends as FAILED_DISPATCH and stays in /active, which left
-  /// the banner up for good.
+  /// the banner up for good. EXTERNALLY_DISPATCHED is the same: another
+  /// courier has the food, the app has nothing left to follow, and no later
+  /// status ever comes.
   bool get isOver => const {
     'FAILED_DISPATCH',
     'FAILED_DELIVERY',
+    'EXTERNALLY_DISPATCHED',
     'CANCELLED',
     'RESTAURANT_REJECTED',
     'COMPLETED',

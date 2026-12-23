@@ -69,6 +69,13 @@ abstract class HistoryFoodDetails with _$HistoryFoodDetails {
     String? tier,
     @JsonKey(name: 'total_amount') double? totalAmount,
     @JsonKey(name: 'trace_id') String? traceId,
+    // Who ended an undelivered order, why, and their own words (absent on
+    // older orders).
+    @JsonKey(name: 'cancelled_by') String? cancelledBy,
+    @JsonKey(name: 'cancel_reason') String? cancelReason,
+    @JsonKey(name: 'cancel_note') String? cancelNote,
+    @JsonKey(name: 'cancelled_at') String? cancelledAt,
+    @JsonKey(name: 'delivery_proof_key') String? deliveryProofKey,
   }) = _HistoryFoodDetails;
 
   factory HistoryFoodDetails.fromJson(Map<String, dynamic> json) =>

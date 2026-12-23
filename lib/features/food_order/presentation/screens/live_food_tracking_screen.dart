@@ -7,7 +7,10 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/utils/map_marker_providers.dart';
 import 'package:customer_app/features/food_order/domain/food_order_ending.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/live_food_tracking_controller.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_accept_countdown.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_map.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_no_show.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_steps.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_rider.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_location_details.dart';
 import 'package:customer_app/features/food_order/presentation/widgets/live_food_tracking_order_summary.dart';
@@ -328,6 +331,10 @@ class _LiveFoodTrackingScreenState
       },
     );
 
+    final noShow = ref.watch(
+      liveFoodTrackingControllerProvider.select((s) => s.noShowWarning),
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -355,7 +362,7 @@ class _LiveFoodTrackingScreenState
             alignment: Alignment.bottomCenter,
             child: Container(
               height: (currentState == OrderState.delivery || currentState == OrderState.delivered)
-                  ? MediaQuery.of(context).size.height * 0.55
+                  ? MediaQuery.of(context).size.height * (noShow ? 0.65 : 0.55)
                   : MediaQuery.of(context).size.height * 0.85,
               decoration: const BoxDecoration(
                 color: AppColors.white,
@@ -384,6 +391,12 @@ class _LiveFoodTrackingScreenState
                       ),
                     ),
                   ),
+                  // Above the part that scrolls: it can't be scrolled away.
+                  if (noShow)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                      child: LiveFoodTrackingNoShow(orderId: widget.orderId),
+                    ),
                   Expanded(
                     child: SingleChildScrollView(
                       padding: EdgeInsets.only(
@@ -394,10 +407,13 @@ class _LiveFoodTrackingScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildHeaderTitle(currentState),
-                          const SizedBox(height: 16),
+                          if (!noShow) ...[
+                            _buildHeaderTitle(currentState),
+                            const SizedBox(height: 16),
+                          ],
                           _buildTimeline(currentState),
                           const SizedBox(height: 16),
+                          const LiveFoodTrackingAcceptCountdown(),
                           Text(
                             'เลขการสั่งซื้อ-$_orderNumber',
                             style: AppTypography.caption5.copyWith(
@@ -470,7 +486,11 @@ class _LiveFoodTrackingScreenState
     final arriveAt = ref.watch(
       liveFoodTrackingControllerProvider.select((s) => s.etaArriveAt),
     );
-    if (arriveAt == null) return const SizedBox.shrink();
+    // At the door already: no minutes left to count.
+    final arrived = ref.watch(
+      liveFoodTrackingControllerProvider.select((s) => s.noShowWarning),
+    );
+    if (arriveAt == null || arrived) return const SizedBox.shrink();
     final padded = arriveAt.add(const Duration(minutes: _kEtaBufferMinutes));
     final diff = padded.difference(DateTime.now()).inMinutes;
     final minutes = diff < 1 ? 1 : diff;
@@ -551,17 +571,28 @@ class _LiveFoodTrackingScreenState
   }
 
   Widget _buildHeaderTitle(OrderState currentState) {
+    final l10n = AppLocalizations.of(context)!;
     String title = '';
     String subtitle = '';
 
     switch (currentState) {
       case OrderState.finding:
-        title = 'กำลังค้นหาคนรับออเดอร์';
-        subtitle = 'กำลังหาคนขับจัดส่งอาหารให้คุณ...';
+        // The restaurant only sees an order paid online once it's paid.
+        final unpaid = ref.watch(
+          liveFoodTrackingControllerProvider.select(
+            (s) => s.order?.paymentStatus?.toUpperCase() == 'PENDING',
+          ),
+        );
+        title = unpaid
+            ? l10n.foodWaitPaymentTitle
+            : l10n.foodWaitRestaurantTitle;
+        subtitle = unpaid
+            ? l10n.foodWaitPaymentBody
+            : l10n.foodWaitRestaurantBody;
         break;
       case OrderState.confirming:
-        title = 'กำลังรอการยืนยันจากร้านค้า';
-        subtitle = 'กำลังรอร้านค้าตอบรับคำสั่งซื้อ...';
+        title = l10n.foodAcceptedTitle;
+        subtitle = l10n.foodAcceptedBody;
         break;
       case OrderState.preparing:
         title = 'กำลังเตรียมคำสั่งซื้อ';
@@ -615,6 +646,23 @@ class _LiveFoodTrackingScreenState
       activeStep = 2;
     }
     if (currentState == OrderState.delivered) activeStep = 3;
+
+    final (order, arriveAt) = ref.watch(
+      liveFoodTrackingControllerProvider.select(
+        (s) => (s.order, s.noShowWarning ? null : s.etaArriveAt),
+      ),
+    );
+    if (order != null && LiveFoodTrackingSteps.hasTimes(order)) {
+      return LiveFoodTrackingSteps(
+        order: order,
+        activeStep: activeStep,
+        // Until the rider is on the way it isn't the customer's: the same
+        // rule as the ETA banner.
+        arriveAt: currentState == OrderState.delivery
+            ? arriveAt?.add(const Duration(minutes: _kEtaBufferMinutes))
+            : null,
+      );
+    }
 
     return Row(
       children: [
@@ -749,12 +797,19 @@ class _LiveFoodTrackingScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LiveFoodTrackingPayNow(orderId: widget.orderId),
+        // Delivered: the address first, as the delivery photo is in it.
+        if (currentState == OrderState.delivered) ...[
+          const LiveFoodTrackingLocationDetails(),
+          const SizedBox(height: 16),
+        ],
         if (currentState != OrderState.external) ...[
           LiveFoodTrackingRider(orderId: widget.orderId),
           const SizedBox(height: 16),
         ],
-        const LiveFoodTrackingLocationDetails(),
-        const SizedBox(height: 16),
+        if (currentState != OrderState.delivered) ...[
+          const LiveFoodTrackingLocationDetails(),
+          const SizedBox(height: 16),
+        ],
         LiveFoodTrackingOrderSummary(currentState: currentState),
         const SizedBox(height: 16),
         const LiveFoodTrackingPaymentMethod(),

@@ -4,6 +4,7 @@ import 'package:customer_app/core/constants/app_typography.dart';
 import 'package:customer_app/core/widgets/mass_loading_m.dart';
 import 'package:customer_app/features/food_order/domain/models/food_models.dart';
 import 'package:customer_app/features/food_order/presentation/controllers/food_receipt_controller.dart';
+import 'package:customer_app/features/food_order/presentation/widgets/food_delivery_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -119,6 +120,14 @@ class FoodReceiptScreen extends ConsumerWidget {
           ),
 
           const SizedBox(height: 16),
+
+          FoodDeliveryPhoto(
+            proofKey: order.deliveryProofKey,
+            deliveredAt: order.deliveredAt,
+            address: order.deliveryAddress,
+            riderName: order.driverInfo?.fullName ?? order.driverName,
+            margin: const EdgeInsets.only(bottom: 12),
+          ),
 
           // Order items card
           _buildCard(

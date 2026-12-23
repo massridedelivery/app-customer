@@ -8868,6 +8868,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This order is being delivered by an outside courier'**
   String get foodExternalCourier;
+
+  /// No description provided for @foodWaitRestaurantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the restaurant'**
+  String get foodWaitRestaurantTitle;
+
+  /// No description provided for @foodWaitRestaurantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant is looking at your order'**
+  String get foodWaitRestaurantBody;
+
+  /// No description provided for @foodWaitPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get foodWaitPaymentTitle;
+
+  /// No description provided for @foodWaitPaymentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order goes to the restaurant once it\'s paid'**
+  String get foodWaitPaymentBody;
+
+  /// No description provided for @foodAcceptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant took your order'**
+  String get foodAcceptedTitle;
+
+  /// No description provided for @foodAcceptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will start preparing your food'**
+  String get foodAcceptedBody;
+
+  /// No description provided for @foodAcceptWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'The restaurant answers within'**
+  String get foodAcceptWithin;
+
+  /// No description provided for @foodCheckingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the status…'**
+  String get foodCheckingStatus;
+
+  /// No description provided for @foodNoShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rider has arrived\nbut can\'t reach you'**
+  String get foodNoShowTitle;
+
+  /// No description provided for @foodNoShowWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pick up your food within'**
+  String get foodNoShowWithin;
+
+  /// No description provided for @foodNoShowNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pick up your food as soon as you can'**
+  String get foodNoShowNow;
+
+  /// No description provided for @foodCallRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the rider'**
+  String get foodCallRider;
+
+  /// No description provided for @foodCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get foodCancelTitle;
+
+  /// No description provided for @foodCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can tell us why, or skip it'**
+  String get foodCancelHint;
+
+  /// No description provided for @foodCancelNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get foodCancelNoteHint;
+
+  /// No description provided for @foodCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the order'**
+  String get foodCancelConfirm;
+
+  /// No description provided for @foodCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the order'**
+  String get foodCancelKeep;
+
+  /// No description provided for @foodStepAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get foodStepAccepted;
+
+  /// No description provided for @foodStepPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get foodStepPreparing;
+
+  /// No description provided for @foodStepReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Food ready'**
+  String get foodStepReady;
+
+  /// No description provided for @foodStepDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get foodStepDelivery;
+
+  /// No description provided for @foodStepPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get foodStepPickedUp;
+
+  /// No description provided for @foodStepArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get foodStepArrive;
+
+  /// No description provided for @foodStepAround.
+  ///
+  /// In en, this message translates to:
+  /// **'~{time}'**
+  String foodStepAround(String time);
+
+  /// No description provided for @foodPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery photo'**
+  String get foodPhotoTitle;
+
+  /// No description provided for @foodPhotoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to enlarge'**
+  String get foodPhotoOpen;
+
+  /// No description provided for @foodPhotoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the photo. Tap to try again'**
+  String get foodPhotoRetry;
+
+  /// No description provided for @foodPhotoDeliveredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered at {time}'**
+  String foodPhotoDeliveredAt(String time);
+
+  /// No description provided for @foodPhotoBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered by {name}'**
+  String foodPhotoBy(String name);
 }
 
 class _AppLocalizationsDelegate
